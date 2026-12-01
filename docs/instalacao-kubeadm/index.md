@@ -165,3 +165,91 @@ Esse comando ajusta o seguinte parâmetro do kernel:
 Ao definir esses parâmetros **sysctl**, você garante que seu sistema esteja configurado corretamente para atender aos requisitos de rede do Kubernetes e ao encaminhamento do tráfego de rede dentro do cluster. Essas configurações são essenciais para o bom funcionamento dos componentes de rede do Kubernetes.  
 
 * **Execute o seguinte comando para aplicar as alterações**: `sysctl --system`  
+
+### Instalação do containerd.
+Nesta etapa, instalaremos o containerd em cada nó. O containerd serve como um ambiente de execução de contêineres crucial, responsável por gerenciar e executar contêineres, que são as unidades fundamentais das aplicações Kubernetes. O containerd fornece a infraestrutura necessária para a orquestração de contêineres, garantindo a implantação e o gerenciamento eficientes de cargas de trabalho containerizados dentro do ecossistema Kubernetes.  
+
+Para a prova CKA, o container runtime padrão e mais amplamente recomendado é o containerd. Outras opções totalmente suportadas incluem o CRI-O e o cri-dockerd (necessário caso precise utilizar o Docker).  
+
+Geralmente, você não precisa instalar um container runtime do zero no dia do exame, pois ele já vem pré-instalado. Porém, você deve saber como configurá-lo, reiniciá-lo ou diagnosticar problemas. Caso precise instalar um por conta própria, siga as instruções na **[documentação oficial do Kubernetes](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)**.  
+
+**Siga os comandos abaixo para instalar o containerd em um sistema Debian 12.**  
+
+* `apt update`  
+* `apt install ca-certificates curl`  
+* `sudo install -m 0755 -d /etc/apt/keyrings`  
+* `sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc`  
+
+**Adicione o repositório do Docker**:  
+```
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/debian
+Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+```
+
+* **Atualize a lista de repositórios**: `apt update`  
+* **Instale o containerd em todos os hosts**: `apt install containerd`
+
+**Configurar o containerd.**  
+Após instalar o containerd, o próximo passo é configurá-lo para garantir o desempenho ideal e a compatibilidade com seu ambiente. O arquivo de configuração do containerd está localizado em /etc/containerd/config.toml. Embora a configuração padrão forneça um bom ponto de partida para a maioria dos ambientes, faremos um pequeno ajuste para habilitar o suporte a Cgroups do Systemd, o que é essencial para o gerenciamento adequado de contêineres. Vamos prosseguir com a configuração do containerd:
+
+* **Crie o diretório de configuração (se não existir):** `mkdir -p /etc/containerd`  
+* **Gere a configuração padrão do sistema**: `containerd config default | sudo tee /etc/containerd/config.toml > /dev/null`  
+* **Modifique o arquivo para ativar o SystemdCgroup**: `sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/g' /etc/containerd/config.toml`  
+
+Essa alteração de configuração habilita o suporte **SystemdCgroup** no containerd, garantindo a compatibilidade com contêineres gerenciados pelo systemd. Após realizar esses ajustes, o containerd será configurado com suporte ao **SystemdCgroup**, proporcionando maior compatibilidade para o gerenciamento de contêineres em um ambiente systemd.  
+
+* **Recarregue o serviço do containerd**: `systemctl daemon-reload`  
+* **Habilite o serviço do containerd**: `systemctl enable --now containerd.service`  
+* **Reinicie o sistema operacional**: `systemctl reboot`  
+* **Após o sistema reiniciar, verifique o status do serviço**: `systemctl status containerd`  
+<div align="center"><img width="567" height="161" alt="image" src="https://github.com/user-attachments/assets/2e658e22-8a19-4338-b65c-a3da766035e6" /></div>
+
+### Instalação dos pacotes do Kubernetes.
+Essa etapa será realizada apenas no Control Plane. Neste momento, estou instalando a versão **1.35**, pois, mais a frente, será visto como atualizar a versão do Kubernetes.  
+
+* **Atualize a lista de repositórios**: `apt update`  
+* **Instale os pacotes a seguir**: `apt-get install apt-transport-https ca-certificates curl gpg`  
+* **Baixe a chave de assinatura pública para os repositórios de pacotes do Kubernetes**: `curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg`  
+
+Adicione o repositório Kubernetes apropriado apt. Observe que este repositório contém pacotes apenas para o Kubernetes 1.35; para outras versões secundárias do Kubernetes, você precisa alterar a versão secundária do Kubernetes na URL para corresponder à versão desejada (você também deve verificar se está lendo a documentação da versão do Kubernetes que pretende instalar):  
+
+* **Adicione o repositório**: `echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.35/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list`  
+* **Como foi adicionado novos repositórios, atualize a lista**: `apt update`  
+* **Instale os pacotes do Kubernetes**: `apt install kubelet kubeadm kubectl`  
+* **Marque os pacotes como hold**: `apt-mark hold kubelet kubeadm kubectl`  
+
+Após isso, verifique as versões dos pacotes:  
+
+* **`kubectl version`**  
+* **`kubeadm version`**  
+* **`kubelet --version`**  
+
+**Usando o kubeadm para criar o cluster.**  
+Execute o comando **`kubeadm init --kubernetes-version=1.35.6 --pod-network-cidr=192.168.0.0/16`** para iniciar o cluster Kubernetes na versão **1.35.6**  
+
+Este comando é executado apenas no Control plane. Abaixo, para entender os parâmetros utilizados.  
+
+* **--kubernetes-version=1.35.6**: especifica a versão que o Kubernetes deve instalar, nesse caso, **1.35.6**. Sem esse parâmetro, o kubeadm tenta utilizar a versão estável mais recente disponível. Ao executá-lo, você garante que o cluster será inicializado exatamente com a versão desejada;
+
+* **--pod-network-cidr=192.168.0.0/16**: define a faixa de endereços IP reservada para os Pods.  
+
+Após o comando **kubeadm init** ser finalizado, irá aparecer a tela abaixo informando que o cluster Kubernetes foi inicializado e apresentando os comandos para prosseguir com a configuração do cluster:  
+<div align="center"><img width="790" height="304" alt="image" src="https://github.com/user-attachments/assets/f446a897-4b90-4fe6-acb2-fb813fa114ad" /></div>
+
+**Configurar o arquivo kubeconfig.**  
+Configure o arquivo kubeconfig para habilitar a comunicação com o cluster Kubernetes. Execute os seguintes comandos:  
+
+```
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
+
+
