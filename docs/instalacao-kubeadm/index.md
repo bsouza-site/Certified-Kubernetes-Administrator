@@ -251,5 +251,114 @@ sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
 sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
+## Comandos de gerenciamento.
+Após finalizar a instalação do cluster, execute o comando **`kubeadm config images list`**  
+Este comando é usado para listar todas as imagens de container que o kubeadm precisa para instalar ou atualizar um cluster Kubernetes.  
 
+Agora, começaremos a trabalhar com os comandos de gerenciamento do Kubernetes. 
 
+Sempre que o administrador quiser ver informações de componentes do cluster Kubernetes, devemos usar os comandos **`kubectl get`**.  
+
+**kubectl get nodes**  
+O comando **`kubectl get nodes`** é usado para listar todos os nós (nodes) registrados em um cluster Kubernetes. É um dos primeiros comandos utilizados para verificar se o cluster está funcionando corretamente. Abaixo, a saída do primeiro **`kubectl get nodes`**  
+<div align="center"><img width="457" height="34" alt="image" src="https://github.com/user-attachments/assets/e92590d9-a15b-4577-9538-eaade1aaeb6e" /></div>
+
+Na saída do comando anterior, são apresentado as seguintes informações:  
+
+* **NAME**: nome do nó;  
+* **STATUS**: estado do nó (Ready, NotReady, etc);  
+* **ROLES**: função do nó (Control plane, worker ou none);  
+* **AGE**: há quanto tempo o nó faz parte do cluster;  
+* **VERSION**: versão do Kubernetes em execução no nó.  
+
+Abaixo, as principais opções do comando **`kubectl get nodes`**:  
+
+* Utilizando **`-o wide`** (significa output wide), ou seja, saída estendida. Ele faz com que o comando mostre mais colunas de informação, além do resumo padrão.  
+* Inclua **`-w`** para ficar acompanhando a implantação de novos recursos.  
+* Para ver as labels dos nodes, utilize **`--show-labels`**
+
+**Obs:** os parâmetros **`-A`** e **-o wide`** podem ser utilizados em qualquer comando da família **`get`**.  
+
+**kubectl apply**  
+O comando **`kubectl apply`** é utilizado para criar ou atualizar recursos em um cluster Kubernetes a partir de arquivos YAML ou JSON. Ele compara a configuração desejada com o estado atual do cluster e aplica apenas as alterações necessárias. Veja abaixo algumas opções do **`kubectl apply`**:  
+
+* **`kubectl apply -f (--filename)`**: com esse comando, é possível especificar o arquivo, diretório ou URL contendo os manifestos que serão aplicados no cluster.  
+
+**kubectl create**  
+O comando **`kubectl create`** é usado para criar novos recursos em um cluster Kubernetes. Diferentemente do **kubectl apply**, ele não atualiza um recurso que já existe: se encontrar um recurso com o mesmo nome, retorna um erro. Veja abaixo opções do **`kubectl create`**:  
+
+* **`kubectl create -f (--filename)`**: cria um recurso utilizando um arquivo YAML ou JSON.  
+
+**Usando o dry-run**  
+No Kubernetes, **`dry-run`** é um modo de simulação: ele mostra o que seria feito, sem aplicar nenhuma alteração real no cluster. É muito usado para validar manifests, gerar YAML e evitar erros antes de criar/alterar recursos. Veja abaixo mais opções:  
+
+* **Execução do kubectl run com dry-run**: `kubectl run girus --image alpine --dry-run=client`  
+
+* Incluindo **`-o yaml`**, os parâmetros do recurso que seria criado são apresentados na tela no formato YAML;  
+* Direcione a saída desse comando para um arquivo com **`>`** para criar um arquivo YAML contendo essa configuração.  
+
+**Abaixo, o comando para criação de um arquivo YAML com a configuração de pod**  
+* `kubectl run girus --image alpine --dry-run=client -o yaml > pod.yaml`  
+
+**Qual a diferença entre dry-run=client e dry-run=server?**  
+
+* Com **`--dry-run=client`**, o Kubernetes executa a simulação localmente, no cliente **kubectl**, sem enviar a requisição para a API do Kubernetes.  
+* Com **`--dry-run=server`**, o Kubernetes envia a requisição para a API, que processa e valida o recurso, mas não o persiste no cluster.  
+
+**kubeadm reset**  
+O comando **`kubeadm reset`** é usado para desfazer a configuração de um nó Kubernetes criada pelo kubeadm, retornando o nó a um estado próximo ao anterior à inicialização (`kubeadm init`) ou à entrada no cluster (`kubeadm join`).  
+
+Quando executado, o **`kubeadm reset`** normalmente:  
+
+* Remove os manifestos dos componentes do Control plane em **/etc/kubernetes/manifests**;  
+* Remove certificados, chaves e arquivos de configuração em **/etc/kubernetes**;  
+* Remove a configuração do **kubelet** relacionada ao cluster;  
+* Remove o estado local do **etcd** se este nó for um nó de controle com etcd local;  
+* Tenta limpar algumas regras de rede criadas durante a configuração do cluster.  
+
+**Quando usar?**  
+O **`kubeadm reset`** é útil quando:  
+
+* A execução de **`kubeadm init`** falhou e você deseja tentar novamente;  
+* Você quer remover um nó de um cluster para ingressá-lo novamente;  
+* Está recriando um laboratório ou ambiente de testes;  
+* Precisa limpar a configuração do Kubernetes antes de reinstalar.  
+
+Atenção, se o nó ainda faz parte de um cluster em produção, o procedimento recomendado é primeiro removê-lo do cluster.  
+
+**kubectl describe**  
+O **`kubectl describe`** é um comando do Kubernetes usado para exibir informações detalhadas e em tempo real sobre um recurso do cluster.  
+
+Ele é essencial para debug, análise de problemas e entendimento do estado real dos recursos. Ele pode ser usado para descrever vários recursos do Kubernetes, como pods, nodes, deployments...  
+
+O comando **`kubectl describe node`** é útil para visualizar informações detalhadas do node... algumas das principais informações são:  
+
+* **Conditions**: indica a condição de saúde. As principais condições podem ser:  
+
+  * **Ready**: se o node está pronto para executar Pods;  
+  * **MemoryPressure**: indica pressão/falta de memória;  
+  * **DiskPressure**: indica falta de espaço ou problemas relacionados disco;  
+  * **PIDPressure**: indica falta de PIDs disponíveis;  
+  * **NetworkUnavailable**: indica problema relacionado à rede do Node.  
+
+* **Addresses**: mostra os endereços associados ao node.  
+* **Capacity**: mostra a capacidade total de recursos do node.  
+* **Allocatable**: mostra quanto dos recursos o Kubernetes considera disponível para alocação aos Pods, depois de reservar recursos para o próprio sistema e componentes do Kubernetes.  
+* **System Info**: apresenta informações sobre o ambiente onde o node está executando.  
+
+**Autocomplete para o Kubernetes.**  
+É possível, executando o **kubectl**, configurar o autocomplete para comandos... para isso, siga os passos abaixo:  
+
+* **Carregue o kubectl completion**: `source <(kubectl completion bash)`  
+* **Configure no seu usuário**: `echo "source <(kubectl completion bash)" >> ~/.bashrc`  
+
+**aliases**  
+Para a prova CKA (Certified Kubernetes Administrator), utilizar aliases pode economizar bastante tempo. Como a prova é prática e tem tempo limitado, é comum configurar alguns aliases logo no início do exame. 
+
+Segue abaixo alguns aliases que podem ser inclusos no $HOME/.bash_profile:
+
+* alias k="kubectl"  
+* alias kg="kubectl get"  
+* alias kgp="kubectl get pods"  
+* alias kgpw="kubectl get pods -o wide"  
+<div align="center"><img width="342" height="133" alt="image" src="https://github.com/user-attachments/assets/16c1a16d-43b5-4948-a03b-70de2f541a67" /></div>
