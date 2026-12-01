@@ -53,6 +53,113 @@ Existem duas formas de visualizar, de forma básica, informações do kubelet.
 
 * **Verificar a execução do serviço**: `systemctl status kubelet`  
 * **Verificar os logs**: `journalctl -u kubelet`  
+<br>
 
+**KUBE API-SERVER.**  
+O kube-apiserver (Kubernetes API Server) é o componente central de comunicação do Kubernetes. Ele é responsável por receber as requisições feitas ao cluster e permitir que os demais componentes consultem ou alterem o estado do cluster.  
 
+🔑 **principais funções:**  
 
+* **Ponto central de comunicação**: é o único componente que conversa diretamente com o banco de dados etcd para ler e salvar o estado do cluster;  
+* **Autenticação e autorização**: verifica quem está fazendo a requisição (tokens, certificados) e se possui permissão (RBAC);  
+* **Controle de admissão**: valida se o formato do recurso enviado (ex: um Pod) está correto e aplica regras antes de salvá-lo;  
+* **Mecanismo de watch**: permite que outros componentes assinem notificações para reagir imediatamente quando um recurso muda de estado.  
+<br>
+
+**KUBE CONTROLLER-MANAGER.**  
+O kube-controller-manager é um dos principais componentes do Control Plane do Kubernetes. Ele é responsável por executar diversos controllers, que ficam continuamente verificando se o estado atual do cluster corresponde ao estado desejado.
+
+Basicamente, o controller-manager tenta fazer o que está acontecendo no cluster ficar igual ao que foi declarado pelo administrador.  
+<br>
+
+**KUBE SCHEDULER.**  
+O **[kube-scheduler](https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/)** é o componente do control plane responsável por selecionar o melhor nó (node) do cluster para rodar os Pods recém-criados ou que ainda não foram atribuídos a nenhum servidor.  
+
+Ele atua logo após o kube-apiserver salvar o Pod no banco de dados, mas ele não inicia o Pod diretamente. Ele apenas toma a decisão e avisa o servidor correspondente.  
+<br>
+
+**KUBE PROXY.**  
+O kube-proxy é o componente de rede que roda em cada nó (node) do seu cluster Kubernetes. A função principal dele é encaminhar o tráfego de rede para os Pods corretos quando uma requisição é feita a um **[Service](https://kubernetes.io/docs/concepts/services-networking/service/)**.  
+ 
+Enquanto o kube-apiserver gerencia as regras e o kube-scheduler escolhe onde os Pods rodam, o kube-proxy garante que os Pods consigam conversar entre si e com o mundo exterior.  
+<br>
+
+**KUBECTL.**  
+O Kubernetes fornece uma ferramenta de linha de comando para se comunicar com a camada de gerenciamento de um cluster Kubernetes usando a API do Kubernetes. Esta ferramenta é chamada **[kubectl](https://kubernetes.io/pt-br/docs/reference/kubectl/)**.
+
+Para configuração, o kubectl procura por um arquivo chamado **config** no diretório **$HOME/.kube**. Você pode especificar outros arquivos kubeconfig definindo a variável de ambiente **KUBECONFIG** ou configurando a flag **--kubeconfig**.
+<div align="center"><img width="815" height="446" alt="image" src="https://github.com/user-attachments/assets/2bd3438f-1116-48cb-bd18-17e7f2d411ee" /></div>
+<br>
+
+**Pontos de atenção na instalação de um cluster Kubernetes.**  
+Os pontos abaixo devem ser verificados antes da instalação de um cluster Kubernetes. Verifique todas as orientações em **[Instalando o kubeadm](https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/)**.  
+
+**Verifique se o endereço MAC e o product_uuid são únicos para cada nó.**  
+
+* Você pode obter o endereço MAC das interfaces de rede usando o comando **`ip link`** ou **`ifconfig -a`**  
+* O **product_uuid** pode ser verificado usando o comando **`sudo cat /sys/class/dmi/id/product_uuid`**  
+
+É muito provável que os dispositivos de hardware tenham endereços únicos, embora algumas máquinas virtuais possam ter valores idênticos. O Kubernetes usa esses valores para identificar exclusivamente os nós do cluster. Se esses valores não forem exclusivos para cada nó, o processo de instalação poderá falhar.  
+
+**Configuração de swap.**  
+O comportamento padrão de um kubelet é falhar ao iniciar se memória swap for detectada em um nó. Isso significa que o uso de swap deve ser desativado ou tolerado pelo kubelet.
+
+* Para permitir o uso de swap, adicione **failSwapOn: false** à configuração do kubelet ou como um argumento de linha de comando. **Obs:** mesmo que **failSwapOn: false** seja fornecido, as cargas de trabalho não terão acesso à área de swap por padrão. Isso pode ser alterado definindo um **swapBehavior**, também no arquivo de configuração do kubelet. Para usar a área de swap, defina um **swapBehavior** diferente da configuração padrão **NoSwap**. Consulte **[Gerenciamento de memória swap](https://kubernetes.io/docs/concepts/cluster-administration/swap-memory-management/)** para obter mais detalhes.  
+
+* Para desativar a troca de memória (swap), você pode usar o comando **`sudo swapoff -a`** para desativá-la temporariamente. Para que essa alteração seja permanente após reinicializações, certifique-se de que a troca de memória esteja desativada em arquivos de configuração como **/etc/fstab** ou **systemd.swap**, dependendo de como ela foi configurada no seu sistema.  
+<br>
+
+**Portas e protocolos.**  
+Ao executar o Kubernetes em um ambiente com limites de rede rígidos, como um data center local com firewalls de rede física ou redes virtuais na nuvem pública, é útil estar ciente das portas e protocolos usados pelos componentes do Kubernetes. Veja mais informações em **[Ports and Protocols](https://kubernetes.io/docs/reference/networking/ports-and-protocols/)**.  
+<div align="center"><img width="577" height="104" alt="image" src="https://github.com/user-attachments/assets/fb0b274d-c52d-4340-9b9a-0185bbadc01b" /></div>
+
+**Obs:** toda porta marcada por * é customizável, você precisa se certificar que a porta alterada também esteja aberta.  
+**Obs:** embora as portas do etcd estejam incluídas na seção do plano de controle, você também pode hospedar seu próprio cluster etcd externamente ou em portas personalizadas.  
+
+Abaixo, as portas de comunicação que os workers utilizam:  
+<div align="center"><img width="578" height="102" alt="image" src="https://github.com/user-attachments/assets/7c1f76d7-7c67-42c5-b5d6-b66644ea8f16" /></div>
+
+**Instalação do container runtime.**  
+Para executar containers em Pods, o Kubernetes utiliza um **container runtime** (tempo de execução de container).  
+
+Por padrão, o Kubernetes utiliza a Container Runtime Interface (CRI) para interagir com o **container runtime** escolhido.  
+
+Se você não especificar um **runtime**, o kubeadm tenta detectar automaticamente um **container runtime** instalado, verificando uma lista de **endpoints** conhecidos.  
+
+Caso múltiplos **container runtimes** sejam detectados ou nenhum deles seja encontrado, o kubeadm emitirá um erro e solicitará que você especifique qual deseja utilizar.  
+
+Veja **[container runtimes](https://kubernetes.io/docs/setup/production-environment/container-runtimes/)** para mais informações.  
+<br>
+
+## Início da instalação do cluster Kubernetes.
+Uma boa prática antes de iniciar a instalação do cluster propriamente, é certificar-se de que os hosts se comunicam corretamente, com isso, coloque os hostnames e IPs no arquivo /etc/hosts de todos os servidores.  
+<div align="center"><img width="360" height="77" alt="image" src="https://github.com/user-attachments/assets/7ad8c4bc-ecab-4025-8fe1-d2885073a96e" /></div>
+
+* **Atualize a lista de repositórios**: `apt update`  
+
+**Desativando o espaço de swap.**  
+Para desativar a memória swap em cada servidor do seu cluster Kubernetes, siga estes passos:  
+
+* **Desabilitar todos os espaços de swap**: `sudo swapoff -a`  
+* **Comentar os espaços de swap no fstab**: `sed -e '/swap/s/^/#/g' -i /etc/fstab`
+
+**Configurar o sysctl.**  
+Para definir as configurações **sysctl** específicas das quais o Kubernetes depende, você pode atualizar os parâmetros do kernel do sistema. Essas configurações garantem desempenho e compatibilidade ideais para o Kubernetes. Veja como configurar as opções necessárias:  
+
+```
+cat >> /etc/sysctl.conf << EOF
+net.ipv4.ip_forward = 1
+net.ipv6.ip_forward = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.bridge.bridge-nf-call-iptables = 1
+EOF
+```
+
+* **Habilite também os parâmetros em tempo real com o comando**: `sudo sysctl -w net.ipv4.ip_forward=1`
+
+Esse comando ajusta o seguinte parâmetro do kernel:  
+<div align="center"><img width="568" height="46" alt="image" src="https://github.com/user-attachments/assets/bac665cb-e3ef-4ed5-a0b9-ff9e9166011f" /></div>
+
+Ao definir esses parâmetros **sysctl**, você garante que seu sistema esteja configurado corretamente para atender aos requisitos de rede do Kubernetes e ao encaminhamento do tráfego de rede dentro do cluster. Essas configurações são essenciais para o bom funcionamento dos componentes de rede do Kubernetes.  
+
+* **Execute o seguinte comando para aplicar as alterações**: `sysctl --system`  
