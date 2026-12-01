@@ -110,13 +110,15 @@ O comportamento padrão de um kubelet é falhar ao iniciar se memória swap for 
 
 **Portas e protocolos.**  
 Ao executar o Kubernetes em um ambiente com limites de rede rígidos, como um data center local com firewalls de rede física ou redes virtuais na nuvem pública, é útil estar ciente das portas e protocolos usados pelos componentes do Kubernetes. Veja mais informações em **[Ports and Protocols](https://kubernetes.io/docs/reference/networking/ports-and-protocols/)**.  
-<div align="center"><img width="578" height="122" alt="image" src="https://github.com/user-attachments/assets/f4eb1835-70e5-4ca4-97d3-cf8736a59bd6" /></div>
+
+Abaixo, as portas de comunicação que o Control plane utiliza:  
+<div align="center"><img width="580" height="122" alt="image" src="https://github.com/user-attachments/assets/31107be8-3d53-4c46-992e-3bf67c91239a" /></div>
 
 **Obs:** toda porta marcada por * é customizável, você precisa se certificar que a porta alterada também esteja aberta.  
 **Obs:** embora as portas do etcd estejam incluídas na seção do plano de controle, você também pode hospedar seu próprio cluster etcd externamente ou em portas personalizadas.  
 
 Abaixo, as portas de comunicação que os workers utilizam:  
-<div align="center"><img width="579" height="104" alt="image" src="https://github.com/user-attachments/assets/44cb6da5-3105-446a-b5d9-551c24c7486d" /></div>
+<div align="center"><img width="579" height="104" alt="image" src="https://github.com/user-attachments/assets/dcebc20b-6dc2-4e9d-be0c-147aaa4c3e2d" /></div>
 
 **Instalação do container runtime.**  
 Para executar containers em Pods, o Kubernetes utiliza um **container runtime** (tempo de execução de container).  
