@@ -44,6 +44,7 @@ Pense no Kubernetes como uma grande rede de franquias de fast-food:
 * O kubelet é o gerente local de uma filial específica. Ele recebe o pedido da diretoria, grita para os cozinheiros (Container Runtime) prepararem o sanduíche (os containers) e garante que a cozinha não esteja pegando fogo. Se um cozinheiro faltar ou um ingrediente estragar, ele avisa a diretoria.  
 
 **O que ele NÃO faz?**  
+
 * Ele não gerencia o cluster global: o kubelet só enxerga a própria máquina onde está instalado. Ele não sabe e não se importa com o que está acontecendo nos outros nós do vizinho.  
 
 * Ele não faz o agendamento (**scheduling**): ele não decide onde um Pod vai rodar. Quem decide isso é o kube-scheduler no nó Master. O kubelet apenas aceita o Pod depois que o scheduler diz: "Esse vai para a sua máquina".  
@@ -118,7 +119,7 @@ Abaixo, as portas de comunicação que o Control plane utiliza:
 **Obs:** embora as portas do etcd estejam incluídas na seção do plano de controle, você também pode hospedar seu próprio cluster etcd externamente ou em portas personalizadas.  
 
 Abaixo, as portas de comunicação que os workers utilizam:  
-<div align="center"><img width="579" height="104" alt="image" src="https://github.com/user-attachments/assets/dcebc20b-6dc2-4e9d-be0c-147aaa4c3e2d" /></div>
+<div align="center"><img width="580" height="103" alt="image" src="https://github.com/user-attachments/assets/bc20beda-b9d4-43c6-8b16-c792b33cf6e4" /></div>
 
 **Instalação do container runtime.**  
 Para executar containers em Pods, o Kubernetes utiliza um **container runtime** (tempo de execução de container).  
