@@ -34,7 +34,6 @@ O funcionamento do kubelet é baseado em um ciclo constante de checagem. Ele nã
 * **Conversa com o Container Runtime**: o kubelet não sabe criar containers sozinho. Ele pega essa ordem e aciona o Container Runtime da máquina (como o containerd ou CRI-O) através de uma interface chamada CRI (Container Runtime Interface) para que ele baixe a imagem e suba os containers.  
 
 * **Monitora a saúde (probes)**: ele fica vigiando os containers locais. Se você configurou um teste de vida (Liveness Probe) e o container travar, o kubelet percebe e reinicia aquele container imediatamente.  
-
 * **Reporta o status de volta**: periodicamente, ele envia relatórios para o API Server dizendo: "olha, a máquina está com X% de memória livre e os containers que você me pediu estão rodando perfeitamente".  
 
 **Uma analogia simples:**  
@@ -111,13 +110,13 @@ O comportamento padrão de um kubelet é falhar ao iniciar se memória swap for 
 
 **Portas e protocolos.**  
 Ao executar o Kubernetes em um ambiente com limites de rede rígidos, como um data center local com firewalls de rede física ou redes virtuais na nuvem pública, é útil estar ciente das portas e protocolos usados pelos componentes do Kubernetes. Veja mais informações em **[Ports and Protocols](https://kubernetes.io/docs/reference/networking/ports-and-protocols/)**.  
-<div align="center><img width="579" height="124" alt="image" src="https://github.com/user-attachments/assets/c0dd5248-c2bc-429d-9b2b-1e48f0a91b54" /></div>
+<div align="center"><img width="579" height="124" alt="image" src="https://github.com/user-attachments/assets/c0dd5248-c2bc-429d-9b2b-1e48f0a91b54" /></div>
 
 **Obs:** toda porta marcada por * é customizável, você precisa se certificar que a porta alterada também esteja aberta.  
 **Obs:** embora as portas do etcd estejam incluídas na seção do plano de controle, você também pode hospedar seu próprio cluster etcd externamente ou em portas personalizadas.  
 
 Abaixo, as portas de comunicação que os workers utilizam:  
-<div align="center><img width="577" height="104" alt="image" src="https://github.com/user-attachments/assets/ce35cd03-f985-4537-bee6-d674e2c2f8b4" /></div>
+<div align="center"><img width="577" height="104" alt="image" src="https://github.com/user-attachments/assets/ce35cd03-f985-4537-bee6-d674e2c2f8b4" /></div>
 
 **Instalação do container runtime.**  
 Para executar containers em Pods, o Kubernetes utiliza um **container runtime** (tempo de execução de container).  
