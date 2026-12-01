@@ -208,7 +208,7 @@ Essa alteração de configuração habilita o suporte **SystemdCgroup** no conta
 * **Habilite o serviço do containerd**: `systemctl enable --now containerd.service`  
 * **Reinicie o sistema operacional**: `systemctl reboot`  
 * **Após o sistema reiniciar, verifique o status do serviço**: `systemctl status containerd`  
-<div align="center"><img width="567" height="161" alt="image" src="https://github.com/user-attachments/assets/2e658e22-8a19-4338-b65c-a3da766035e6" /></div>
+<div align="center"><img width="566" height="163" alt="image" src="https://github.com/user-attachments/assets/03005695-f634-49e7-9291-41eb7bbc2bb6" /></div>
 
 ### Instalação dos pacotes do Kubernetes.
 Essa etapa será realizada apenas no Control Plane. Neste momento, estou instalando a versão **1.35**, pois, mais a frente, será visto como atualizar a versão do Kubernetes.  
