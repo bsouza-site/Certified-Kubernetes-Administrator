@@ -302,6 +302,7 @@ No Kubernetes, **`dry-run`** é um modo de simulação: ele mostra o que seria f
 * Direcione a saída desse comando para um arquivo com **`>`** para criar um arquivo YAML contendo essa configuração.  
 
 **Abaixo, o comando para criação de um arquivo YAML com a configuração de pod**  
+
 * `kubectl run girus --image alpine --dry-run=client -o yaml > pod.yaml`  
 
 **Qual a diferença entre dry-run=client e dry-run=server?**  
@@ -339,20 +340,18 @@ Ele é essencial para debug, análise de problemas e entendimento do estado real
 
 O comando **`kubectl describe node`** é útil para visualizar informações detalhadas do node... algumas das principais informações são:  
 
+* **Addresses**: mostra os endereços associados ao node;  
+* **Capacity**: mostra a capacidade total de recursos do node;  
+* **Allocatable**: mostra quanto dos recursos o Kubernetes considera disponível para alocação aos Pods, depois de reservar recursos para o próprio sistema e componentes do Kubernetes;  
+* **System Info**: apresenta informações sobre o ambiente onde o node está executando;  
 * **Conditions**: indica a condição de saúde. As principais condições podem ser:  
 
-  * **Ready**: se o node está pronto para executar Pods;  
-  * **MemoryPressure**: indica pressão/falta de memória;  
-  * **DiskPressure**: indica falta de espaço ou problemas relacionados disco;  
-  * **PIDPressure**: indica falta de PIDs disponíveis;  
-  * **NetworkUnavailable**: indica problema relacionado à rede do Node.  
-<br>
-
-* **Addresses**: mostra os endereços associados ao node.  
-* **Capacity**: mostra a capacidade total de recursos do node.  
-* **Allocatable**: mostra quanto dos recursos o Kubernetes considera disponível para alocação aos Pods, depois de reservar recursos para o próprio sistema e componentes do Kubernetes.  
-* **System Info**: apresenta informações sobre o ambiente onde o node está executando.  
-<br>
+   * **Ready**: se o node está pronto para executar Pods;  
+   * **MemoryPressure**: indica pressão/falta de memória;  
+   * **DiskPressure**: indica falta de espaço ou problemas relacionados disco;  
+   * **PIDPressure**: indica falta de PIDs disponíveis;  
+   * **NetworkUnavailable**: indica problema relacionado à rede do Node.
+ <br>
 
 **Autocomplete para o Kubernetes.**  
 É possível, executando o **kubectl**, configurar o autocomplete para comandos... para isso, siga os passos abaixo:  
