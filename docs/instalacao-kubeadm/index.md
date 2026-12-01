@@ -111,13 +111,13 @@ O comportamento padrão de um kubelet é falhar ao iniciar se memória swap for 
 
 **Portas e protocolos.**  
 Ao executar o Kubernetes em um ambiente com limites de rede rígidos, como um data center local com firewalls de rede física ou redes virtuais na nuvem pública, é útil estar ciente das portas e protocolos usados pelos componentes do Kubernetes. Veja mais informações em **[Ports and Protocols](https://kubernetes.io/docs/reference/networking/ports-and-protocols/)**.  
-<div align="center"><img width="577" height="104" alt="image" src="https://github.com/user-attachments/assets/fb0b274d-c52d-4340-9b9a-0185bbadc01b" /></div>
+<div align="center><img width="579" height="124" alt="image" src="https://github.com/user-attachments/assets/c0dd5248-c2bc-429d-9b2b-1e48f0a91b54" /></div>
 
 **Obs:** toda porta marcada por * é customizável, você precisa se certificar que a porta alterada também esteja aberta.  
 **Obs:** embora as portas do etcd estejam incluídas na seção do plano de controle, você também pode hospedar seu próprio cluster etcd externamente ou em portas personalizadas.  
 
 Abaixo, as portas de comunicação que os workers utilizam:  
-<div align="center"><img width="578" height="102" alt="image" src="https://github.com/user-attachments/assets/7c1f76d7-7c67-42c5-b5d6-b66644ea8f16" /></div>
+<div align="center><img width="577" height="104" alt="image" src="https://github.com/user-attachments/assets/ce35cd03-f985-4537-bee6-d674e2c2f8b4" /></div>
 
 **Instalação do container runtime.**  
 Para executar containers em Pods, o Kubernetes utiliza um **container runtime** (tempo de execução de container).  
@@ -133,7 +133,7 @@ Veja **[container runtimes](https://kubernetes.io/docs/setup/production-environm
 
 ## Início da instalação do cluster Kubernetes.
 Uma boa prática antes de iniciar a instalação do cluster propriamente, é certificar-se de que os hosts se comunicam corretamente, com isso, coloque os hostnames e IPs no arquivo /etc/hosts de todos os servidores.  
-<div align="center"><img width="360" height="77" alt="image" src="https://github.com/user-attachments/assets/7ad8c4bc-ecab-4025-8fe1-d2885073a96e" /></div>
+<div align="center"><img width="358" height="78" alt="image" src="https://github.com/user-attachments/assets/5fef4c93-fe76-4694-811c-b03df7c73f4d" /></div>
 
 * **Atualize a lista de repositórios**: `apt update`  
 
@@ -158,7 +158,7 @@ EOF
 * **Habilite também os parâmetros em tempo real com o comando**: `sudo sysctl -w net.ipv4.ip_forward=1`
 
 Esse comando ajusta o seguinte parâmetro do kernel:  
-<div align="center"><img width="568" height="46" alt="image" src="https://github.com/user-attachments/assets/bac665cb-e3ef-4ed5-a0b9-ff9e9166011f" /></div>
+<div align="center"><img width="568" height="46" alt="image" src="https://github.com/user-attachments/assets/4e06549c-1b51-453d-a585-dfd96ef1614e" /></div>
 
 Ao definir esses parâmetros **sysctl**, você garante que seu sistema esteja configurado corretamente para atender aos requisitos de rede do Kubernetes e ao encaminhamento do tráfego de rede dentro do cluster. Essas configurações são essenciais para o bom funcionamento dos componentes de rede do Kubernetes.  
 
