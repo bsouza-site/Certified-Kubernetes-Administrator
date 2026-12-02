@@ -23,6 +23,7 @@ As informações acima indicam:
     * **Pending**: aguardando agendamento;  
     * **CrashLoopBackOff**: falhando e reiniciando;  
     * **Completed**: finalizado com sucesso.  
+<br>
 
 * **RESTARTS**: quantas vezes os containers reiniciaram;  
 * **AGE**: tempo desde a criação do Pod;  
@@ -30,6 +31,7 @@ As informações acima indicam:
 * **NODE**: node em que o Pod está executando;  
 * **NOMINATED NODE**: node “pré-selecionado” pelo scheduler;  
 * **READINESS GATES**: condições extras para considerar o Pod pronto.  
+<br>
 
 **Utilizando kubectl get pods e o kubectl describe pods.**  
 Abaixo, os principais comandos para trabalhar com pods no Kubernetes.  
@@ -51,7 +53,7 @@ O **`kubectl logs`** é o comando do Kubernetes usado para visualizar os logs ge
 
 * **Para ver o log de um pod do NGINX (exemplo), execute**: `kubectl logs nginx`  
 * **Para ficar acompanhando os logs na tela**: `kubectl logs nginx -f (--follow)`  
-* **Para ver os logs de um container específico**: `kubectl logs nginx -c (--container)`
+* **Para ver os logs de um container específico**: `kubectl logs nginx -c (--container)`  
 <br>
 
 **kubectl events**  
@@ -62,7 +64,7 @@ Eventos são registros de coisas que aconteceram no cluster - como a criação d
 * **Listar eventos de todos os namespaces**: `kubectl events -A`  
 * **Acompanhar os eventos em tempo real**: `kubectl events -w (--watch)`  
 * **Ver apenas avisos e erros**: `kubectl events --types=Normal,Warning`  
-* **Ver eventos de um Pod**: `kubectl events pod`
+* **Ver eventos de um Pod**: `kubectl events pod`  
 <br>
 
 ## Criando o primeiro Pod.
@@ -70,11 +72,13 @@ O **`kubectl run`** é um comando do Kubernetes usado para criar e executar rapi
 
 Hoje ele é mais usado para testes rápidos, debug e execuções pontuais, não para workloads permanentes.  
 
-* **Para criar um pod com nginx**: `kubectl run --image nginx --port 80 nginx`  
+* **Para criar um pod com nginx**: `kubectl run --image nginx --port 80 nginx`
+
    * O parâmetro **--image** informa qual imagem será utilizada;
    * O parâmetro **--port** expõe a porta 80.  
 
 Também é possível adicionar labels com o parâmetro **--label**, como por exemplo: `--labels= "app=hazelcast,env=prod"`  
+<br>
 
 **kubectl edit**  
 O **`kubectl edit`** é um comando do Kubernetes usado para editar um recurso diretamente no cluster, abrindo o manifesto dele em um editor de texto (normalmente o **vi**, a menos que você configure outro).  
@@ -91,6 +95,34 @@ Utilizando o comando **`kubectl edit`**, você edita o arquivo YAML do recurso e
 * **Ciclo de vida**: o tempo de encerramento (spec.activeDeadlineSeconds) ou tolerâncias (spec.tolerations, apenas para adicionar novas).  
 
 Para outros recursos, como Deployments, Services, ConfigMaps e Secrets, o kubectl edit funciona muito bem pois esses recursos foram projetados para serem atualizados dinamicamente.  
+<br>
+
+**kubectl delete**  
+O comando **`kubectl delete`** deleta recursos no Kubernetes.  
+
+* **Para deletar um pod, execute**: `kubectl delete pods nginx`  
+* **Forçar a remoção do pod**: `kubectl delete pod nginx --grace-period=0 --force`  
+* **kubectl delete -f (--filename):** remove recursos usando o mesmo arquivo de manifesto usado para criar o recurso.
+<br>
+
+**kubectl exec**  
+O **`kubectl exec`** é um comando do Kubernetes usado para executar comandos dentro de um container que já está rodando em um Pod. Ele é muito utilizado para debug, troubleshooting e inspeção de aplicações em execução.  
+
+**Para acessar um pod com o bash, execute**: `kubectl exec -ti nginx -- bash`  
+
+* O parâmetro **t (tty)** faz com que o shell se comporte como um terminal real.  
+* O parâmetro **i** mantém a entrada padrão aberta e permite digitar comandos e enviar input para o container (ou pod).  
+* Esse **-- bash** é o comando que será executado, tudo após **--** são comandos...  
+<br>
+
+**kubectl cp**  
+O comando **`kubectl cp`** é utilizado para copiar arquivos para um container e do container para o host local, para isso, utilize os comandos abaixo:  
+
+* **Copiar o arquivo do host local para o container**: `kubectl cp index.html testes/nginx:/usr/share/nginx/html`  
+* **Copiar do container para o host local**: `kubectl cp testes/nginx:/usr/share/nginx/html/index.html ./index.html`
+<br>
+
+
 
 
 
