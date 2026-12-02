@@ -15,6 +15,7 @@ Ao executar o comando **`kubectl get pods -o wide`**, são apresentadas informa�
 <div align="center"><img width="930" height="117" alt="image" src="https://github.com/user-attachments/assets/d7af1368-f8d5-4eef-906c-4fe02121706e" /></div>
 
 As informações acima indicam:  
+
 * **NAME**: nome do Pod. É o identificador único dentro do namespace;  
 * **READY**: quantos containers estão prontos e o total de containers;  
 * **STATUS**: estado atual do Pod. Os principais estados podem ser:  
