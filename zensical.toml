@@ -10,6 +10,7 @@ nav = [
   { "01. Introdução" = "introducao/index.md" },
   { "02. Instalação do kubeadm" = "instalacao-kubeadm/index.md" },
   { "03. Adicionando Workers no cluster Kubernetes" = "adicionando-workers/index.md" },
+  { "04. Criação de Pods e upgrade do Master" = "pods/index.md" },
   { "17. Helm" = "helm/index.md" },
   { "18. Kustomize" = "kustomize/index.md" }
 ]
