@@ -44,4 +44,54 @@ Abaixo, os principais comandos para trabalhar com pods no Kubernetes.
 * **Ver os pods de uma namespace específica**: `kubectl get pods -n kube-system`  
 * **Ver mais informações do comando**: `kubectl get pods -h`  
 * **Buscar todas as informações em todos os namespaces**: `kubectl get all -A`  
+<br>
+
+**kubectl logs**  
+O **`kubectl logs`** é o comando do Kubernetes usado para visualizar os logs gerados por containers que rodam dentro de Pods. Ele é essencial para debug de aplicações, análise de erros e verificação de comportamento em tempo real.  
+
+* **Para ver o log de um pod do NGINX (exemplo), execute**: `kubectl logs nginx`  
+* **Para ficar acompanhando os logs na tela**: `kubectl logs nginx -f (--follow)`  
+* **Para ver os logs de um container específico**: `kubectl logs nginx -c (--container)`
+<br>
+
+**kubectl events**  
+O comando **`kubectl events`** é uma ferramenta da linha de comando do Kubernetes usada para listar e monitorar os eventos do cluster.  
+
+Eventos são registros de coisas que aconteceram no cluster - como a criação de um Pod, a falha ao baixar uma imagem, a reinicialização de um container ou a falta de recursos para agendar um processo. Eles funcionam como o “diário de bordo” do Kubernetes. Abaixo, algumas opções do comando kubectl events:
+
+* **Listar eventos de todos os namespaces**: `kubectl events -A`  
+* **Acompanhar os eventos em tempo real**: `kubectl events -w (--watch)`  
+* **Ver apenas avisos e erros**: `kubectl events --types=Normal,Warning`  
+* **Ver eventos de um Pod**: `kubectl events pod`
+<br>
+
+## Criando o primeiro Pod.
+O **`kubectl run`** é um comando do Kubernetes usado para criar e executar rapidamente um Pod (ou, em versões antigas, outros recursos) a partir de uma imagem de container.  
+
+Hoje ele é mais usado para testes rápidos, debug e execuções pontuais, não para workloads permanentes.  
+
+* **Para criar um pod com nginx**: `kubectl run --image nginx --port 80 nginx`  
+   * O parâmetro **--image** informa qual imagem será utilizada;
+   * O parâmetro **--port** expõe a porta 80.  
+
+Também é possível adicionar labels com o parâmetro **--label**, como por exemplo: `--labels= "app=hazelcast,env=prod"`  
+
+**kubectl edit**  
+O **`kubectl edit`** é um comando do Kubernetes usado para editar um recurso diretamente no cluster, abrindo o manifesto dele em um editor de texto (normalmente o **vi**, a menos que você configure outro).  
+
+Utilizando o comando **`kubectl edit`**, você edita o arquivo YAML do recurso em tempo real, e quando salva, o Kubernetes aplica as mudanças imediatamente.  
+
+* **Para editar um pod, execute**: `kubectl edit pod nginx-4`  
+* **Para editar deployment, execute**: `kubectl edit deployment nginx-deployment`
+
+⚠️ para Pods, o **`kubectl edit`** funciona de forma parcial. Como os Pods são imutáveis, O Kubernetes permite alterar apenas metadados e poucos campos específicos diretamente em um Pod ativo, como:  
+
+* **Metadados**: metadata.labels e metadata.annotations;  
+* **Contêineres**: a imagem de um contêiner (spec.containers[*].image) ou de um initContainer;  
+* **Ciclo de vida**: o tempo de encerramento (spec.activeDeadlineSeconds) ou tolerâncias (spec.tolerations, apenas para adicionar novas).  
+
+Para outros recursos, como Deployments, Services, ConfigMaps e Secrets, o kubectl edit funciona muito bem pois esses recursos foram projetados para serem atualizados dinamicamente.  
+
+
+
 
