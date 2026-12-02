@@ -27,7 +27,7 @@ Acesse o arquivo **custom-resources.yaml** e altere a configuração de **cidr 1
 * **Crie os recursos personalizados do Calico**: `kubectl create -f custom-resources.yaml`  
 
 Aguarde os Pods ficarem **Running**, após isso, o Calico foi implantado corretamente.  
-<img width="849" height="320" alt="image" src="https://github.com/user-attachments/assets/3e488827-b34a-4f8c-a0b1-617b1216a713" />
+<div align="center"><img width="788" height="296" alt="image" src="https://github.com/user-attachments/assets/625dbd11-8dbc-4736-bcbe-ddf3fcd7184d" /></div>
 <br>
 
 ## Unindo os workers ao cluster.
@@ -122,4 +122,4 @@ O objetivo principal é evitar que a falha de um único servidor interrompa o fu
 * Em um cluster Kubernetes de alta disponibilidade (HA), é necessário um balanceador de carga para distribuir a carga de trabalho entre os nós do cluster;  
 * O balanceador de carga pode ser fornecido externamente por meio de software de código aberto ou de um dispositivo (appliance) de balanceamento de carga;  
 
-⚠ o conhecimento sobre a configuração de um balanceador de carga no Linux não é exigido no exame CKA;
+⚠️ o conhecimento sobre a configuração de um balanceador de carga no Linux não é exigido no exame CKA;  
