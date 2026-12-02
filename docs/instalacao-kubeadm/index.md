@@ -343,9 +343,9 @@ O comando **`kubectl describe node`** é útil para visualizar informações det
 * **Addresses**: mostra os endereços associados ao node;  
 * **Capacity**: mostra a capacidade total de recursos do node;  
 * **Allocatable**: mostra quanto dos recursos o Kubernetes considera disponível para alocação aos Pods, depois de reservar recursos para o próprio sistema e componentes do Kubernetes;  
-* **System Info**: apresenta informações sobre o ambiente onde o node está executando;  
-* **Conditions**: indica a condição de saúde. As principais condições podem ser:  
+* **System Info**: apresenta informações sobre o ambiente onde o node está executando;
 
+* **Conditions**: indica a condição de saúde. As principais condições podem ser:  
    * **Ready**: se o node está pronto para executar Pods;  
    * **MemoryPressure**: indica pressão/falta de memória;  
    * **DiskPressure**: indica falta de espaço ou problemas relacionados disco;  
