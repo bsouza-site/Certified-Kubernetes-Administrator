@@ -346,11 +346,11 @@ O comando **`kubectl describe node`** é útil para visualizar informações det
 * **System Info**: apresenta informações sobre o ambiente onde o node está executando;
 
 * **Conditions**: indica a condição de saúde. As principais condições podem ser:  
-   * **Ready**: se o node está pronto para executar Pods;  
-   * **MemoryPressure**: indica pressão/falta de memória;  
-   * **DiskPressure**: indica falta de espaço ou problemas relacionados disco;  
-   * **PIDPressure**: indica falta de PIDs disponíveis;  
-   * **NetworkUnavailable**: indica problema relacionado à rede do Node.
+    * **Ready**: se o node está pronto para executar Pods;  
+    * **MemoryPressure**: indica pressão/falta de memória;  
+    * **DiskPressure**: indica falta de espaço ou problemas relacionados disco;  
+    * **PIDPressure**: indica falta de PIDs disponíveis;  
+    * **NetworkUnavailable**: indica problema relacionado à rede do Node.
  <br>
 
 **Autocomplete para o Kubernetes.**  
