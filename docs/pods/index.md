@@ -33,7 +33,7 @@ As informações acima indicam:
 * **READINESS GATES**: condições extras para considerar o Pod pronto.  
 <br>
 
-**Utilizando kubectl get pods e o kubectl describe pods.**  
+**Utilizando kubectl get pods.**  
 Abaixo, os principais comandos para trabalhar com pods no Kubernetes.  
 
 * **Ver os pods existentes no namespace atual**: `kubectl get pods`  
@@ -73,9 +73,8 @@ O **`kubectl run`** é um comando do Kubernetes usado para criar e executar rapi
 Hoje ele é mais usado para testes rápidos, debug e execuções pontuais, não para workloads permanentes.  
 
 * **Para criar um pod com nginx**: `kubectl run --image nginx --port 80 nginx`
-
-   * O parâmetro **--image** informa qual imagem será utilizada;
-   * O parâmetro **--port** expõe a porta 80.  
+    * O parâmetro **--image** informa qual imagem será utilizada;
+    * O parâmetro **--port** expõe a porta 80.  
 
 Também é possível adicionar labels com o parâmetro **--label**, como por exemplo: `--labels= "app=hazelcast,env=prod"`  
 <br>
