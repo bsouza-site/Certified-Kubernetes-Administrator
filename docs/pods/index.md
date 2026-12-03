@@ -228,7 +228,7 @@ Após executar o **kubeadm upgrade plan**, o Kubernetes fornece todo o plano de 
 * **Execute a atualização**: `kubeadm upgrade apply v1.36.5`  
 
 Após esses comandos, o cluster foi atualizado com sucesso.  
-<div align="center"><img width="566" height="40" alt="image" src="https://github.com/user-attachments/assets/1a167864-aa23-4f99-932b-bc64728a255d" /></div>
+<div align="center"><img width="567" height="37" alt="image" src="https://github.com/user-attachments/assets/522f4947-767c-4cb9-ad1d-060c0c92494f" /></div>
 
 * **Ainda no Control plane, execute**: `kubeadm upgrade node`  
 <br>
