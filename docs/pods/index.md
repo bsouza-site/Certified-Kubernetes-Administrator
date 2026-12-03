@@ -175,6 +175,7 @@ Ao lidar com centenas de nós e milhares de pods, deployments e conjuntos de ré
 * **Ver o número de replicas de um Deployment**: `kubectl get deploy web -o jsonpath='{.spec.replicas}'`  
 
 Esses são apenas alguns exemplos, pois utilizando jsonpath, é possível visualizar milhares de informações, incluindo informações de Pods, Deployments, ReplicaSets, DaemonSets, Services, entre outros...  
+<br>
 
 ### Commands e Arguments no Kubernetes.
 No Kubernetes, os campos **command** e **args** são utilizados para definir qual processo será executado dentro de um container e quais parâmetros serão passados para esse processo. Eles são configurados na definição de um Pod, dentro de **spec.containers**.  
@@ -188,6 +189,58 @@ Você pode criar um Pod já incluindo os comandos e argumentos com o comando **`
 
 Em um arquivo de manifesto, esse Pod ficará da seguinte forma:  
 <div align="center"><img width="211" height="255" alt="image" src="https://github.com/user-attachments/assets/7c4756c7-2ef2-4460-95a4-5283d980bfdf" /></div>
+<br>
+
+## Atualização do cluster com kubeadm.
+Nesta etapa, será atualizado o cluster Kubernetes. No meu caso, estou usando a versão **1.35.6** e irei atualizar para a versão **1.36**. Veja mais detalhes em **[atualizando clusters kubeadm](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/)**  
+
+O recomendado é iniciar pelo Control plane. Procure na documentação o campo **[upgrading control plane nodes](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade/#call-kubeadm-upgrade)** para mais detalhes.  
+
+O procedimento de atualização nos nós do plano de controle deve ser executado um nó por vez. Selecione primeiro o nó do plano de controle que deseja atualizar. Ele deve conter o arquivo **/etc/kubernetes/admin.conf**  
+
+**upgrade kubeadm**  
+Execute os comandos abaixo para atualizar o kubeadm. Lembrando que esses comandos são para sistemas Debian/Ubuntu.  
+
+* **Faça o unhold no pacote**: `apt-mark unhold kubeadm`  
+* **Verifique as versões disponíveis**: `apt list -a kubeadm`  
+* **Atualize a lista de pacotes**: `apt update`  
+
+⚠️ os passos abaixo ficaram diferente da documentação do Kubernetes, pois eu iniciei a instalação adicionando a chave e o repositório manualmente.  
+
+* **Baixe a chave de assinatura pública para os repositórios de pacotes do Kubernetes**: `curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.36/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg`  
+
+* **Adicione o repositório**: `echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.36/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list`  
+* **Atualize a lista de pacotes**: `apt update`  
+* **Verifique as versões disponíveis**: `apt list -a kubeadm`
+<div align="center"><img width="563" height="375" alt="image" src="https://github.com/user-attachments/assets/442abab9-2ebe-4a12-8cb2-3ebfdca28e41" /></div>
+
+* **Instale a nova versão**: `apt-get install kubeadm='1.36.5-1.1'`  
+* **Verifique a versão do pacote**: `kubeadm version`  
+* **Marque o pacote como hold**: `apt-mark hold kubeadm`  
+
+Agora, devemos usar o **upgrade plan**. Este comando verifica se o seu cluster pode ser atualizado e busca as versões para as quais você pode atualizar. Ele também exibe uma tabela com os estados de versão da configuração dos componentes.  
+
+* **Faça a checagem do plano de atualização**: `kubeadm upgrade plan`  
+
+Após executar o **kubeadm upgrade plan**, o Kubernetes fornece todo o plano de atualização, inclusive o comando para atualizar o cluster.  
+<div align="center"><img width="568" height="439" alt="image" src="https://github.com/user-attachments/assets/91649cd4-8951-4bd1-829a-21e4d3ad94c5" /></div>  
+
+* **Execute a atualização**: `kubeadm upgrade apply v1.36.5`  
+
+Após esses comandos, o cluster foi atualizado com sucesso.  
+<div align="center"><img width="566" height="40" alt="image" src="https://github.com/user-attachments/assets/1a167864-aa23-4f99-932b-bc64728a255d" /></div>
+
+* **Ainda no Control plane, execute**: `kubeadm upgrade node`  
+<br>
+
+## Atualização dos nodes workers.
+Agora, devemos realizar a ação de "drenar" os pods de todos os nodes, incluindo o Control plane, inicie com os comandos abaixo:  
+
+
+
+
+
+
 
 
 
