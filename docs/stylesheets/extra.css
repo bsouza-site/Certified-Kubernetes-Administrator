@@ -1,39 +1,88 @@
-/* Identidade visual */
+
+/* ==================================================
+   IDENTIDADE VISUAL - MODO ESCURO
+   ================================================== */
 
 [data-md-color-scheme="slate"] {
     --md-hue: 215;
     --md-default-bg-color: #101827;
     --md-default-bg-color--light: #172235;
     --md-code-bg-color: #0b1220;
+
+    --custom-header-bg: #0b1220;
+    --custom-header-text: #e2e8f0;
+
+    --custom-title-color: #e2e8f0;
+    --custom-border-color: #26374d;
+    --custom-hover-color: #22d3ee;
+    --custom-active-bg: #172b42;
 }
 
-/* Cabeçalho */
+/* ==================================================
+   IDENTIDADE VISUAL - MODO CLARO
+   ================================================== */
+
+[data-md-color-scheme="default"] {
+    --md-hue: 215;
+    --md-default-bg-color: #ffffff;
+    --md-default-bg-color--light: #f8fafc;
+    --md-code-bg-color: #f1f5f9;
+
+    --custom-header-bg: #f8fafc;
+    --custom-header-text: #172554;
+
+    --custom-title-color: #172554;
+    --custom-border-color: #cbd5e1;
+    --custom-hover-color: #0891b2;
+    --custom-active-bg: #e0f2fe;
+}
+
+/* ==================================================
+   CABEÇALHO
+   ================================================== */
 
 .md-header {
-    background-color: #0b1220;
-    border-bottom: 1px solid #243449;
+    background-color: var(--custom-header-bg);
+    color: var(--custom-header-text);
+    border-bottom: 1px solid var(--custom-border-color);
 }
 
-/* Títulos */
+.md-header__title,
+.md-header__button {
+    color: var(--custom-header-text);
+}
+
+/* ==================================================
+   TÍTULOS
+   ================================================== */
 
 .md-typeset h1 {
     font-weight: 700;
-    color: #e2e8f0;
+    color: var(--custom-title-color);
 }
 
 .md-typeset h2 {
-    border-bottom: 1px solid #26374d;
+    border-bottom: 1px solid var(--custom-border-color);
     padding-bottom: 8px;
 }
 
-/* Destaques */
+/* ==================================================
+   MENU LATERAL E DESTAQUES
+   ================================================== */
 
 .md-nav__link:hover,
 .md-nav__link--active {
-    color: #22d3ee !important;
+    color: var(--custom-hover-color) !important;
 }
 
-/* Blocos de código */
+.md-nav__link--active {
+    background-color: var(--custom-active-bg);
+    border-radius: 5px;
+}
+
+/* ==================================================
+   BLOCOS DE CÓDIGO
+   ================================================== */
 
 .md-typeset pre > code {
     border-radius: 8px;
