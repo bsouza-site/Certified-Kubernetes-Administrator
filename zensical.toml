@@ -36,3 +36,5 @@ features = [
 scheme = "slate"
 primary = "indigo"
 accent = "cyan"
+toggle.icon = "lucide/moon"
+toggle.name = "Alternar para o modo escuro"
