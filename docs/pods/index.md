@@ -67,7 +67,7 @@ Eventos são registros de coisas que aconteceram no cluster - como a criação d
 * **Ver eventos de um Pod**: `kubectl events pod`  
 <br>
 
-## Criando o primeiro Pod.
+### Criando o primeiro Pod.
 O **`kubectl run`** é um comando do Kubernetes usado para criar e executar rapidamente um Pod (ou, em versões antigas, outros recursos) a partir de uma imagem de container.  
 
 Hoje ele é mais usado para testes rápidos, debug e execuções pontuais, não para workloads permanentes.  
@@ -120,6 +120,77 @@ O comando **`kubectl cp`** é utilizado para copiar arquivos para um container e
 * **Copiar o arquivo do host local para o container**: `kubectl cp index.html testes/nginx:/usr/share/nginx/html`  
 * **Copiar do container para o host local**: `kubectl cp testes/nginx:/usr/share/nginx/html/index.html ./index.html`
 <br>
+
+### Agendamento manual.
+Utilizando o parâmetro **nodeName** no arquivo de manifesto de um Pod, é possível informar um node para implantar um Pod. Abaixo, um exemplo do uso do **nodeName**  
+<div align="center"><img width="211" height="207" alt="image" src="https://github.com/user-attachments/assets/0102b517-e1ef-44a1-8d58-dd294b3023f0" /></div>
+<br>
+
+### Criando um Pod estático.
+No arquivo **/var/lib/kubelet/config.yaml** existe o parâmetro **staticPodPath**.  
+
+Essa configuração do kubelet define o diretório onde ficam os arquivos de manifesto dos Pods estáticos. Geralmente esse diretório é o **/etc/kubernetes/manifests**.  
+
+Quando um arquivo YAML é adicionado em /etc/kubernetes/manifests, o Kubernetes aplica a configuração automaticamente.  
+
+Como exemplo, crie o arquivo **pod-estatico.yaml** com o conteúdo abaixo no diretório /etc/kubernetes/manifests:  
+<div align="center"><img width="223" height="152" alt="image" src="https://github.com/user-attachments/assets/3f60a573-ed21-4c2d-877a-aab21637bef3" /></div>
+
+* **Ou crie via linha de comando**: `kubectl run pod-estatico --image=nginx --dry-run=client -o yaml > pod-estatico.yaml`
+<div align="center"><img width="555" height="37" alt="image" src="https://github.com/user-attachments/assets/c6f60e1b-853b-4135-a2b6-e7e1c4ae4823" /></div>
+
+Conforme imagem acima, o pod estático foi criado mesmo sem executar o apply. Esse processo pode ser realizado em todos os nodes.  
+
+Para identificar um Pod estático, o Pod sempre termina o nome com o nome do node em que foi implantado, como por exemplo, **pod-estatico-controlplane**  
+<br>
+
+### init containers.
+Um init container (contêiner de inicialização) é um contêiner especial no Kubernetes que roda e termina antes dos contêineres principais da aplicação começarem em um Pod.  
+
+As principais características dos init containers são:  
+
+* **Execução sequencial**: eles rodam um de cada vez, na ordem exata definida no arquivo YAML;  
+* **Obrigados a ter sucesso**: o contêiner principal só inicia se o init container terminar com sucesso (código de saída 0). Se falhar, o Kubernetes reinicia o init container até que ele funcione;  
+* **Imagens separadas**: podem usar imagens e ferramentas diferentes dos contêineres principais (por exemplo, usar busybox para baixar algo).  
+
+Para criar um Pod com init containers, crie o arquivo **init.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="617" height="312" alt="image" src="https://github.com/user-attachments/assets/32457d6a-f03a-4efa-aa85-ce7f283e7da1" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f init.yaml`  
+
+Após aplicar a configuração, o Pod irá aguardar os dois containers que foram criados em initContainers serem iniciados, para iniciar o Pod propriamente.  
+<div align="center"><img width="468" height="36" alt="image" src="https://github.com/user-attachments/assets/1b982436-6c8e-447b-b2f6-91e058828cde" /></div>
+<br>
+
+### Saída JSONPath.
+O JSONPath é uma linguagem de consulta usada para selecionar e filtrar dados JSON. É particularmente útil ao trabalhar com recursos do Kubernetes, permitindo extrair campos específicos de objetos JSON complexos.  
+
+Ao lidar com centenas de nós e milhares de pods, deployments e conjuntos de réplicas, a saída padrão do JSONPath no kubectl pode se tornar excessiva. O JSONPath oferece uma maneira de filtrar, extrair e apresentar apenas os dados necessários. Abaixo, alguns exemplos da utilização do JSONPath considerando que eu tenho o pod **web**  
+
+* **Ver o IP do Pod**: `kubectl get pod web -o jsonpath='{.status.podIP}'`  
+* **Ver o status do Pod**: `kubectl get pod web -o jsonpath='{.status.phase}'`  
+* **Ver o nome do Pod**: `kubectl get pod web -o jsonpath='{.metadata.name}'`  
+* **Ver o namespace do Pod**: `-o jsonpath='{.metadata.namespace}'`  
+* **Ver o nome de um Deployment**: `kubectl get deploy web -o jsonpath='{.metadata.name}'`  
+* **Ver o número de replicas de um Deployment**: `kubectl get deploy web -o jsonpath='{.spec.replicas}'`  
+
+Esses são apenas alguns exemplos, pois utilizando jsonpath, é possível visualizar milhares de informações, incluindo informações de Pods, Deployments, ReplicaSets, DaemonSets, Services, entre outros...  
+
+### Commands e Arguments no Kubernetes.
+No Kubernetes, os campos **command** e **args** são utilizados para definir qual processo será executado dentro de um container e quais parâmetros serão passados para esse processo. Eles são configurados na definição de um Pod, dentro de **spec.containers**.  
+
+Abaixo, um breve resumo:  
+
+* **command**: define o comando ou o executável que será iniciado no container;  
+* **args**: define os argumentos que serão passados para o comando.  
+
+Você pode criar um Pod já incluindo os comandos e argumentos com o comando **`kubectl run pod-exemplo --image=busybox -- sleep 3600`**, onde tudo após **--** será comandos e argumentos.  
+
+Em um arquivo de manifesto, esse Pod ficará da seguinte forma:  
+<div align="center"><img width="211" height="255" alt="image" src="https://github.com/user-attachments/assets/7c4756c7-2ef2-4460-95a4-5283d980bfdf" /></div>
+
+
+
 
 
 
