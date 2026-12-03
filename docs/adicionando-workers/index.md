@@ -80,7 +80,7 @@ Você copiando esse arquivo para outros usuários no Linux, esses usuários cons
     * **context**: o bloco que mapeia as referências;  
     * **user**: aponta para o nome do usuário definido na seção users (kubernetes-admin);  
     * **name**: o identificador único deste contexto (kubernetes-admin@kubernetes);
-    * **namespace**: esse campo não é padrão, mas se for adicionado, o namespace nesse campo será o namespace padrão.  
+    * **namespace**: namespace padrão do cluster.  
 <br>
 
 * **current-context**: define qual dos contextos definidos na lista contexts está ativo no momento. Quando você digita um comando como kubectl get pods no terminal sem especificar um cluster ou usuário, o sistema usa o contexto definido aqui (kubernetes-admin@kubernetes) como o ambiente padrão.  
