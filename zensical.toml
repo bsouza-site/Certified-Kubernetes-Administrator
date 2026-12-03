@@ -32,9 +32,18 @@ features = [
   "search.highlight"
 ]
 
-[project.theme.palette]
+# Modo escuro (padrão)
+[[project.theme.palette]]
 scheme = "slate"
 primary = "indigo"
 accent = "cyan"
 toggle.icon = "lucide/moon"
+toggle.name = "Alternar para o modo claro"
+
+# Modo claro
+[[project.theme.palette]]
+scheme = "default"
+primary = "indigo"
+accent = "cyan"
+toggle.icon = "lucide/sun"
 toggle.name = "Alternar para o modo escuro"
