@@ -14,7 +14,7 @@ Utilizando o comando **`kubectl describe pod`**, é possível visualizar onde um
 
 * **Service Account: default:** nesse caso, o Pod usou o Service Account default;  
 * Em **Mounts**, as informações de Service Accounts são:  
-  * **/var/run/secrets/kubernetes.io/serviceaccount**: é o diretório dentro do container onde o K8s monta as credenciais da Service Account.  
-  * **from kube-api-access-t4kz4**: é o nome do volume que o K8s criou automaticamente. Esse nome é gerado dinamicamente.  
-  * **(ro)**: significa Read Only (somente leitura). A aplicação pode ler esses arquivos, mas não pode executá-los.  
+    * **/var/run/secrets/kubernetes.io/serviceaccount**: é o diretório dentro do container onde o K8s monta as credenciais da Service Account.  
+    * **from kube-api-access-t4kz4**: é o nome do volume que o K8s criou automaticamente. Esse nome é gerado dinamicamente.  
+    * **(ro)**: significa Read Only (somente leitura). A aplicação pode ler esses arquivos, mas não pode executá-los.  
 
