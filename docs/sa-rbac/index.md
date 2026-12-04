@@ -18,11 +18,13 @@ Utilizando o comando **`kubectl describe pod`**, é possível visualizar onde um
     * **from kube-api-access-t4kz4**: é o nome do volume que o K8s criou automaticamente. Esse nome é gerado dinamicamente.  
     * **(ro)**: significa Read Only (somente leitura). A aplicação pode ler esses arquivos, mas não pode executá-los.  
 
-Os principais comandos para trabalhar com Service Account são:  
+Os principais comandos para trabalhar com Service Account são:   
+
 * **Ver as Service Accounts criados**: `kubectl get sa`  
 * **Ver uma descrição da Service Account**: `kubectl describe sa`
 
 **Criando um Service Account.**  
+
 * **Para criar uma SA via linha de comando**: `kubectl create sa my-service-account`
 * **Para ver a saída do SA em YAML**: `kubectl get sa my-service-account -o yaml`
 
