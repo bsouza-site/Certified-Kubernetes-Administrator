@@ -34,7 +34,24 @@ Nesse momento, irei criar um Pod e associá-lo a essa Service Account criado. Pa
 
 O campo **serviceAccountName** indica qual Service Account será utilizado na criação do Pod. Após isso, o Service Account foi incluso no Pod.  
 <div align="center"><img width="339" height="80" alt="image" src="https://github.com/user-attachments/assets/842eb982-334c-4d32-a8b3-93da5b08cc8a" /></div>
+<br>
 
+### Lab configurando o acesso ao cluster.
+Crie um ServiceAccount chamado **lab1510access** que tenha permissões para criar Pods, Deployments, DaemonSets e StatefulSets no namespace **access**, utilizando a Role **role1510**.  
+
+* **Crie o ServiceAccount**: `kubectl create sa lab1510access -n access`  
+* **Crie a Role role1510**: `kubectl create role role1510 --verb=create --resource=pods,deployments,ds,sts --namespace=access`  
+* **Crie a RoleBinding**: `kubectl create rolebinding rolebinding1510 --role=role1510 --serviceaccount=access:lab1510access --namespace=access`  
+
+⚠️ neste laboratório eu usei Role e RoleBinding, mas esses conceitos serão explicados nos próximos capítulos...  
+
+Agora, no mesmo namespace, crie o Pod **lab1510pod**, que execute o contêiner com a imagem do **busybox**, utilizando o comando **sleep infinity** e o ServiceAccount criado anteriormente (**lab1510access**).  
+
+* **Verifique se esse usuário tem as permissões para criar pods (o resultado deve ser yes):** `kubectl auth can-i create pods --as=system:serviceaccount:access:lab1510access -n access`  
+* **Para criar o Pod, crie o arquivo abaixo incluindo a linha serviceAccountName**:  
+<div align="center"><img width="321" height="251" alt="image" src="https://github.com/user-attachments/assets/f8b5da10-1784-4cb5-8318-1bdb776d7cf1" /></div>
+
+## RBAC Role.
 
 
 
