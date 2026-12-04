@@ -223,12 +223,12 @@ Agora, devemos usar o **upgrade plan**. Este comando verifica se o seu cluster p
 * **Faça a checagem do plano de atualização**: `kubeadm upgrade plan`  
 
 Após executar o **kubeadm upgrade plan**, o Kubernetes fornece todo o plano de atualização, inclusive o comando para atualizar o cluster.  
-<div align="center"><img width="568" height="437" alt="image" src="https://github.com/user-attachments/assets/e9063279-be43-49f8-9020-69e231ad0004" /></div>
+<div align="center"><img width="567" height="429" alt="image" src="https://github.com/user-attachments/assets/acf4a4d0-681b-4658-8e7f-60962cb61856" /></div>
 
 * **Execute a atualização**: `kubeadm upgrade apply v1.36.5`  
 
 Após esses comandos, o cluster foi atualizado com sucesso.  
-<div align="center"><img width="566" height="38" alt="image" src="https://github.com/user-attachments/assets/fde13c4e-d203-4df2-b9c4-fc5ce2f9ad0a" /></div>
+<div align="center"><img width="568" height="36" alt="image" src="https://github.com/user-attachments/assets/5b5ce74f-eec9-4172-9e5e-66fa5570b91d" /></div>
 
 * **Ainda no Control plane, execute**: `kubeadm upgrade node`  
 <br>
