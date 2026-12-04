@@ -51,7 +51,29 @@ Agora, no mesmo namespace, crie o Pod **lab1510pod**, que execute o contêiner c
 * **Para criar o Pod, crie o arquivo abaixo incluindo a linha serviceAccountName**:  
 <div align="center"><img width="321" height="251" alt="image" src="https://github.com/user-attachments/assets/f8b5da10-1784-4cb5-8318-1bdb776d7cf1" /></div>
 
+Execute **`kubectl describe pod lab1510pod -n access`** e verifique o campo **Service Account** se foi utilizado o **ServiceAccount lab1510access**  
+<br>
+
 ## RBAC Role.
+RBAC é um acrônimo para Role-Based Access Control, ou Controle de Acesso Baseado em Funções. É um método de controle de acesso que permite que um administrador defina permissões específicas para usuários e grupos de usuários. Isso significa que os administradores podem controlar quem tem acesso a quais recursos e o que eles podem fazer com esses recursos.  
 
+No Kubernetes é super-importante você entender como funciona o RBAC, pois é através dele que você vai definir as permissões de acesso aos recursos do cluster, como por exemplo, quem pode criar um Pod, um Deployment, um Service, etc.  
 
+Para a sequência do curso, é importante entender os 4 elementos abaixo:  
 
+**Role.**
+Uma Role define permissões dentro de um namespace específico, por exemplo, permitir ler pods apenas em um namespace específico. Uma Role sempre define permissões dentro de um namespace; ao criar uma Role, você precisa especificar o namespace ao qual ela pertence.  
+
+No contexto de Roles, dois pontos precisam ser bem entendidos:
+
+* **resources**: define os recursos do Kubernetes aos quais a Role dá acesso, podendo ser Pods, Deployments, Services...  
+* **verbs**: define quais operações podem ser realizadas nesses resources, podendo ser get, list, watch, create... entre outras.  
+
+**RoleBinding.**  
+Um RoleBinding conecta uma Role a um usuário, grupo ou ServiceAccount. Uma RoleBinding concede as permissões definidas em uma Role a um usuário ou conjunto de usuários.  
+
+**ClusterRole.**  
+Um ClusterRole define permissões no cluster inteiro (ou reutilizável em vários namespaces). Os recursos têm nomes diferentes (Role e ClusterRole) porque um objeto do Kubernetes sempre precisa ser ou ter um namespace ou não; não pode ser ambos.  
+
+**ClusterRoleBinding.**  
+Um ClusterRoleBinding conecta um ClusterRole a um usuário em todo o cluster.  
