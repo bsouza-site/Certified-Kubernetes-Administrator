@@ -77,6 +77,7 @@ Um ClusterRole define permissões no cluster inteiro (ou reutilizável em vário
 
 **ClusterRoleBinding.**  
 Um ClusterRoleBinding conecta um ClusterRole a um usuário em todo o cluster.  
+<br>
 
 ### Criando uma Role.
 Crie o arquivo **rbac.yaml** com o conteúdo abaixo:  
@@ -105,4 +106,39 @@ Para entender os parâmetros da configuração criada anteriormente:
 
 Agora, devemos criar uma RoleBinding. A RoleBinding é um recurso do Kubernetes usado para atribuir as permissões definidas em uma **Role** a um usuário, grupo ou ServiceAccount.
 
+Crie o arquivo **rolebinding.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="376" height="252" alt="image" src="https://github.com/user-attachments/assets/8bb0b6d7-de13-43bc-b977-a89671ea6566" /></div>
 
+Essa RoleBinding também pode ser criada via linha de comando, para isso, execute **`kubectl create rolebinding pod-list-binding -n myns --role=pod-list-role --serviceaccount=myns:my-service-account`**  
+
+* **Voltando ao arquivo, aplique a configuração**: `kubectl apply -f rolebinding.yaml`  
+* **Para ver todas as RoleBinding existentes**: `kubectl get rolebinding -A`
+
+Para entender os parâmetros da configuração criada anteriormente:  
+
+* **apiVersion**: indica que estamos usando a API de RBAC do Kubernetes.  
+* **kind**: indica que o recurso que estamos criando é uma **RoleBinding**.  
+* **metadata.name**: é o nome da RoleBinding.  
+* **metadata.namespace**: é a namespace que a RoleBinding vai ser criada.  
+* **subjects.kind**: significa que o sujeito é uma ServiceAccount.  
+* **subjects.name**: nome da Service Account existente.  
+* **subjects.namespace**: indica a namespace dessa RoleBinding.  
+* **roleref**: indica qual o conjunto de permissões será concedido.  
+    * **kind**: indica que a RoleBinding está apontando para uma Role.  
+    * **name**: nome da Role que será associada.  
+
+**Agora, crie o Service Account**: `kubectl create sa my-service-account -n myns`  
+
+**kubectl auth**  
+O comando **kubectl auth** é usado para verificar e gerenciar questões relacionadas à autorização no Kubernetes, principalmente para descobrir se um usuário ou ServiceAccount tem permissão para executar determinada ação.  
+
+O comando **kubectl auth** tem algumas opções, mas nesse momento irei utilizar o **can-i**. Essa opção verifica se uma ação é permitida para o meu usuário.  
+
+* **Verificar se o usuário do Service Account tem permissão de listar os Pods do namespace myns**: `kubectl auth can-i list pods --as=system:serviceaccount:myns:my-service-account -n myns`  
+
+O comando anterior deve retornar **yes** para os verbos **get**, **list** e **watch** e na namespace **myns**, pois essas permissões foram adicionadas na Role. Usando **create**, o comando vai retornar **no**, porque essa ação não foi permitida na Role.  
+
+**Obs**: O campo **verbs** em uma Role ou ClusterRole define quais ações (operações) podem ser executadas sobre os recursos especificados.  
+<br>
+
+### rabalhando com ClusterRole.
