@@ -77,3 +77,32 @@ Um ClusterRole define permissões no cluster inteiro (ou reutilizável em vário
 
 **ClusterRoleBinding.**  
 Um ClusterRoleBinding conecta um ClusterRole a um usuário em todo o cluster.  
+
+## Criando a minha primeira Role.
+Crie o arquivo **rbac.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="383" height="177" alt="image" src="https://github.com/user-attachments/assets/b760fdf7-9755-4e81-81cb-1f57a96633b9" /></div>
+
+No exemplo acima, o namespace **myns** deve existir, se não existir, crie com o comando **`kubectl create ns myns`**  
+
+Neste exemplo, será criada a Role usando o formato declarativo, que é o formato onde você cria o arquivo de configuração e aplica no cluster.  
+
+Para criar essa mesma Role, mas no formato imperativo, ou seja, via linha de comando, execute **`kubectl create role pod-list-role -n myns --verb=get,watch,list --resource=pods`**  
+
+* **Voltando ao arquivo, aplique a configuração**: `kubectl apply -f rbac.yaml`  
+* **Para ver todas as Roles existentes**: `kubectl get roles -A`
+
+Para entender os parâmetros da configuração criada anteriormente:  
+
+* **apiVersion**: versão da API que estamos utilizando para criar a Role.  
+* **kind**: tipo do recurso que estamos criando, no caso, uma **Role**.  
+* **metadata.name**: nome da nossa Role.  
+* **metadata.namespace**: namespace que a nossa Role será criada.  
+
+* **rules**: regras da nossa Role.  
+   * **rules.apiGroups**: grupos de recursos que a nossa Role terá acesso, apenas “” (aspas), indica acesso a todos os recursos.  
+   * **rules.resources**: recursos que a nossa Role terá acesso.  
+   * **rules.verbs**: verbos que a nossa Role terá acesso. Esse campo indica as ações que o usuário pode executar.  
+
+Agora, devemos criar uma RoleBinding. A RoleBinding é um recurso do Kubernetes usado para atribuir as permissões definidas em uma **Role** a um usuário, grupo ou ServiceAccount.
+
+
