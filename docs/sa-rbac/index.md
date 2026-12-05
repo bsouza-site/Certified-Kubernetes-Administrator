@@ -141,4 +141,4 @@ O comando anterior deve retornar **yes** para os verbos **get**, **list** e **wa
 **Obs**: O campo **verbs** em uma Role ou ClusterRole define quais ações (operações) podem ser executadas sobre os recursos especificados.  
 <br>
 
-### rabalhando com ClusterRole.
+### Trabalhando com ClusterRole.
