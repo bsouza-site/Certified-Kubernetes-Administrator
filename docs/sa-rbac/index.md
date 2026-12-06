@@ -146,7 +146,7 @@ Agora, para trabalhar com ClusterRole, crie o arquivo **clusterrole.yaml** com o
 <div align="center"><img width="385" height="158" alt="image" src="https://github.com/user-attachments/assets/264fc053-ef70-4ffa-be51-8574ff527bb1" /></div>
 
 * **Aplique a configuração**: `kubectl apply -f clusterrole.yaml`  
-* **Para ver todas as ClusterRoles existentes: `kubectl get clusterrole -A`  
+* **Para ver todas as ClusterRoles existentes**: `kubectl get clusterrole -A`  
 
 Os parâmetros acima são bem similares com a criação de uma Role, a diferença é o **kind: ClusterRole**  
 
@@ -185,8 +185,7 @@ Agora, execute o comando abaixo, o resultado será **yes**, pois eu adicionei a 
 * **serviceaccount**: tipo de identidade.  
 * **nyns**: namespace do Service Account.  
 * **my-service-account**: nome do Service Account.
+<br>
 
 ### Criando minha Segunda Role para laboratório.
 Neste laboratório, será criado a estrutura **Role** e **RoleBinding** para um Pod listar recursos no cluster Kubernetes... para isso, siga os passos abaixo:  
-
-
