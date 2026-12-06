@@ -142,3 +142,51 @@ O comando anterior deve retornar **yes** para os verbos **get**, **list** e **wa
 <br>
 
 ### Trabalhando com ClusterRole.
+Agora, para trabalhar com ClusterRole, crie o arquivo **clusterrole.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="385" height="158" alt="image" src="https://github.com/user-attachments/assets/264fc053-ef70-4ffa-be51-8574ff527bb1" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f clusterrole.yaml`  
+* **Para ver todas as ClusterRoles existentes: `kubectl get clusterrole -A`  
+
+Os parâmetros acima são bem similares com a criação de uma Role, a diferença é o **kind: ClusterRole**  
+
+Da mesma forma que uma Role, uma ClusterRole também pode ser criado no formato imperativo, para isso, execute **`kubectl create clusterrole pod-cluster-role --verb=get,list --resource=pods`**  
+
+Agora, é necessário criar o ClusterRoleBinding. Para isso, crie o arquivo clusterrolebinding.yaml com o conteúdo abaixo:
+<div align="center"><img width="375" height="236" alt="image" src="https://github.com/user-attachments/assets/7766cefc-f7b8-4b6a-b795-6f0c52138139" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f clusterrolebinding.yaml`  
+* **Para ver todas ClusterRoleBinding existentes**: `kubectl get clusterrolebinding -A`  
+
+Os parâmetros acima também são bem similares a uma RoleBinding, as únicas diferenças são o campo **kind: ClusterRoleBinding** e o último campo que devemos adicionar **apiGroup: rbac.authorization.k8s.io**  
+
+A ClusterRoleBinding acima também pode ser criada com o comando **`kubectl create clusterrolebinding pod-cluster-rolebinding --clusterrole=pod-cluster-role --serviceaccount=myns:my-service-account`**  
+
+Agora, irei utilizar novamente o **`kubectl auth`** para testar as permissões:  
+
+* `kubectl auth can-i get pods --as=system:serviceaccount:myns:my-service-account -n default`  
+
+O comando anterior verificou se o Service Account **my-service-account** tem permissão para fazer **get** em **pods** do namespace **default**. Em qualquer namespace que eu indicar, o resultado será **yes**, pois na ClusterRole eu permiti os verbos **get** e **list** para **Pods**, e uma ClusterRole é uma função para o CLUSTER todo.  
+
+Agora, executando o comando abaixo, para qualquer namespace, o resultado será **no**, pois a minha Service Account não tem permissão nenhuma para criar namespaces em nenhum namespace.  
+
+* `kubectl auth can-i create namespace --as=system:serviceaccount:myns:my-service-account -n myns`
+
+Para permitir a criação de namespaces, volte ao arquivo **clusterrole.yaml** e adicione o recurso **namespace** e o **verb create** conforme exemplo abaixo, e aplique essa configuração:
+<div align="center"><img width="391" height="161" alt="image" src="https://github.com/user-attachments/assets/04b990f7-c94f-4078-b3fd-852446637a6b" /></div>
+
+Agora, execute o comando abaixo, o resultado será **yes**, pois eu adicionei a permissão de **create** em **namespaces**.  
+
+* `kubectl auth can-i create namespaces --as=system:serviceaccount:myns:my-service-account`  
+
+⚠️ o trecho **--as=system:serviceaccount:myns:my-service-account** indica em qual identidade você quer simular o comando **kubectl auth**  
+
+* **--as=system**: fará o teste de autorização usando uma identidade do sistema Kubernetes.  
+* **serviceaccount**: tipo de identidade.  
+* **nyns**: namespace do Service Account.  
+* **my-service-account**: nome do Service Account.
+
+### Criando minha Segunda Role para laboratório.
+Neste laboratório, será criado a estrutura **Role** e **RoleBinding** para um Pod listar recursos no cluster Kubernetes... para isso, siga os passos abaixo:  
+
+
