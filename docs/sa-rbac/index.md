@@ -189,3 +189,48 @@ Agora, execute o comando abaixo, o resultado será **yes**, pois eu adicionei a 
 
 ### Criando minha Segunda Role para laboratório.
 Neste laboratório, será criado a estrutura **Role** e **RoleBinding** para um Pod listar recursos no cluster Kubernetes... para isso, siga os passos abaixo:  
+
+* **Crie um Pod**: `kubectl run mypod --image=alpine -- sleep 3600`  
+
+Acesse esse Pod com o comando **`kubectl exec -it mypod -- sh`** e execute os passos abaixo:  
+
+* **Instale o curl**: `apk add --update curl`  
+* **Armazene em uma variável o token da ServiceAccount associado ao Pod**: `TOKEN=$(cat /run/secrets/kubernetes.io/serviceaccount/token)`  
+* **Exiba o seu token**: `echo $TOKEN`  
+* **Consulte a API do Kubernetes utilizando o token da ServiceAccount: `curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1 --insecure`  
+* **Tente visualizar Pods no namespace default**: `curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1/namespaces/default/pods --insecure`  
+
+No primeiro **curl**, foi realizado uma consulta no endpoint **/api/v1**. Esse endpoint permite consultar informações sobre os recursos da API Core v1 disponíveis, como, Pods, Services, ConfigMaps, Secrets... entre outras informações.  
+
+O segundo **curl** apresentou o erro **403 Forbidden** pois essa foi uma operação de leitura de Pods, portanto passa pela autorização do RBAC... e nesse caso foi bloqueada.
+<br>
+
+**Criando uma Role para listar Pods.**  
+Siga os passos abaixo para criar uma Role que liste os Pods:  
+
+* **Crie um Service Account**: `kubectl create sa mysa`  
+* **Crie a Role com o comando**: `kubectl create role list-pods --resource=pods --verb=list`  
+* **Agora, é necessário criar o RoleBinding**: `kubectl create rolebinding list-pods --role=list-pods --serviceaccount=default:mysa`  
+
+No campo anterior:  
+
+* **-role=list-pods** é a Role criada no passo anterior;  
+* **--serviceaccount, default** é o namespace e **mysa** é o Service Account.  
+
+Agora, no manifesto do Pod ou de um Deployment, adicione o campo **serviceAccountName: mysa** (que é o Service Account criado)...  
+
+Agora, acesse o Pod com o comando **`kubectl exec -it mysapod -- sh`** e execute os passos abaixo novamente:  
+
+* **Instale o curl**: `apk add --update curl`  
+* **Armazene em uma variável o token da ServiceAccount associado ao Pod**: `TOKEN=$(cat /run/secrets/kubernetes.io/serviceaccount/token)`  
+* **Exiba o seu token**: `echo $TOKEN`  
+* **Consulte a API do Kubernetes utilizando o token da ServiceAccount**: `curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1 --insecure`  
+* **Tente visualizar Pods no namespace default**: `curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1/namespaces/default/pods --insecure`  
+
+Pode perceber que dessa vez, esse segundo **curl** apresentou todas as informações dos Pods no namespace **default**, pois, é para isso que o Service Account foi criado.  
+
+Para criar um **ClusterRole** e **ClusterRoleBinding** para uma Service Account, o processo acima é completamente o mesmo, mas você irá usar **clusterrole** no lugar de **role** e **clusterrolebinding** no lugar de **rolebinding**.  
+<br>
+
+### Configurando o RBAC para usuários.
+
