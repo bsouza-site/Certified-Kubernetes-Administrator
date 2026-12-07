@@ -27,7 +27,7 @@ Uma observação importante: criar uma CRD não significa que o Kubernetes autom
 
 ### Criando um CRD simples.
 Para este exemplo, imagine que queremos adicionar ao Kubernetes um novo tipo de recurso chamado **MyApp**, que permitirá definir a quantidade de réplicas de uma aplicação. Crie o arquivo myapp.yaml com o conteúdo abaixo:  
-<div align="center"><img width="579" height="791" alt="image" src="https://github.com/user-attachments/assets/b6eab027-474e-49b8-833d-cbe5b7f2e5a9" /></div>
+<div align="center"><img width="351" height="502" alt="image" src="https://github.com/user-attachments/assets/a16c2b33-b701-4f2f-a7ff-2fbefbb4ea1f" /></div>
 
 * **Aplique a configuração**: `kubectl apply -f myapp.yaml`  
 * **Para ver os CRDs existentes**: `kubectl get crd`  
