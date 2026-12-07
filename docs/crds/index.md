@@ -24,6 +24,7 @@ Por exemplo, quando instalamos o VPA (Vertical Pod Autoscaler), ele adiciona um 
 Esse recurso não faz parte da API nativa do Kubernetes. Ele passa a existir porque uma CRD foi instalada no cluster.  
 
 Uma observação importante: criar uma CRD não significa que o Kubernetes automaticamente executará alguma ação relacionada ao novo recurso. Para isso, normalmente precisamos de um Controller que observe os Custom Resources e execute as ações necessárias.  
+<br>
 
 ### Criando um CRD simples.
 Para este exemplo, imagine que queremos adicionar ao Kubernetes um novo tipo de recurso chamado **MyApp**, que permitirá definir a quantidade de réplicas de uma aplicação. Crie o arquivo myapp.yaml com o conteúdo abaixo:  
@@ -35,6 +36,7 @@ Para este exemplo, imagine que queremos adicionar ao Kubernetes um novo tipo de 
 Ensinamos ao Kubernetes que agora existe um novo tipo de objeto chamado **MyApp**  
 
 Observe que ainda não criamos nenhuma aplicação. Apenas registramos um novo tipo de recurso na API.  
+<br>
 
 ## E o que é o Custom Resource?
 O Custom Resource (CR) é um objeto criado no Kubernetes a partir de um tipo de recurso personalizado que foi registrado por uma CRD (Custom Resource Definition).  
@@ -49,6 +51,7 @@ Podemos fazer uma comparação com os recursos nativos do Kubernetes.
 Por exemplo, o Kubernetes já conhece o tipo Deployment. Quando criamos um Deployment, estamos criando uma instância desse tipo de recurso.  
 
 Com CRDs, podemos fazer algo semelhante, mas utilizando tipos de recursos personalizados.  
+<br>
 
 ### Criando um Custom Resource.
 Seguindo com o processo da criação de um CRD simples, agora iriei criar um CR. Como o Kubernetes conhece o tipo **MyApp**, podemos criar uma instância desse recurso. Para isso, crie o arquivo myappcr.yaml com o conteúdo abaixo:  
@@ -60,6 +63,7 @@ Seguindo com o processo da criação de um CRD simples, agora iriei criar um CR.
 Neste exemplo, consegui criar e consultar o Custom Resource, mas ele não cria automaticamente três Pods ou um Deployment.  
 
 Para isso, precisaríamos desenvolver um Custom Controller, que interpretaria o campo replicas: 3 e criaria os recursos necessários.  
+<br>
 
 ## Custom Controllers.
 Os Custom Controllers (Controladores Personalizados) são componentes de software que estendem o comportamento do Kubernetes, permitindo automatizar operações que não são realizadas pelos Controllers nativos do cluster.  
@@ -67,6 +71,7 @@ Os Custom Controllers (Controladores Personalizados) são componentes de softwar
 Em termos simples, um Custom Controller monitora determinados recursos do Kubernetes e executa ações para garantir que o estado real corresponda ao estado desejado.  
 
 Eles são frequentemente utilizados em conjunto com CRDs (Custom Resource Definitions) e Custom Resources (CRs).  
+<br>
 
 ## Operator Framework.
 O Operator Framework é um conjunto de ferramentas e componentes utilizado para desenvolver, empacotar, distribuir e gerenciar Kubernetes Operators.  
@@ -78,7 +83,3 @@ O Operator Framework fornece uma estrutura para facilitar o desenvolvimento e o 
 O **[operatorHub.io](https://operatorhub.io/)** é um catálogo público de Kubernetes Operators, onde você pode pesquisar, conhecer e encontrar instruções para instalar Operators desenvolvidos pela comunidade e por diferentes organizações.  
 
 Pense nele como uma espécie de loja de aplicativos para o Kubernetes, mas, em vez de aplicativos tradicionais, você encontra Operators que automatizam a instalação, configuração e administração de aplicações dentro do cluster.  
-
-
-
-
