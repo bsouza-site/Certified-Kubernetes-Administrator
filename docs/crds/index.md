@@ -50,7 +50,7 @@ Por exemplo, o Kubernetes já conhece o tipo Deployment. Quando criamos um Deplo
 
 Com CRDs, podemos fazer algo semelhante, mas utilizando tipos de recursos personalizados.  
 
-### Criando um Custo Resource.
+### Criando um Custom Resource.
 Seguindo com o processo da criação de um CRD simples, agora iriei criar um CR. Como o Kubernetes conhece o tipo **MyApp**, podemos criar uma instância desse recurso. Para isso, crie o arquivo myappcr.yaml com o conteúdo abaixo:  
 <div align="center"><img width="255" height="141" alt="image" src="https://github.com/user-attachments/assets/8fbe6825-018a-44f8-8ea6-5568bdcca629" /></div>
 
