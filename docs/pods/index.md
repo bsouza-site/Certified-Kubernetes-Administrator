@@ -165,7 +165,15 @@ Após aplicar a configuração, o Pod irá aguardar os dois containers que foram
 ### Saída JSONPath.
 O JSONPath é uma linguagem de consulta usada para selecionar e filtrar dados JSON. É particularmente útil ao trabalhar com recursos do Kubernetes, permitindo extrair campos específicos de objetos JSON complexos.  
 
-Ao lidar com centenas de nós e milhares de pods, deployments e conjuntos de réplicas, a saída padrão do JSONPath no kubectl pode se tornar excessiva. O JSONPath oferece uma maneira de filtrar, extrair e apresentar apenas os dados necessários. Abaixo, alguns exemplos da utilização do JSONPath considerando que eu tenho o pod **web**  
+Ao lidar com centenas de nós e milhares de pods, deployments e conjuntos de réplicas, a saída padrão do JSONPath no kubectl pode se tornar excessiva. O JSONPath oferece uma maneira de filtrar, extrair e apresentar apenas os dados necessários. 
+
+Uma maneira fácil de iniciar com JSONPath é, primeiro, filtre os dados no formato **JSON**, como **`kubectl get node cluster1-worker2 -o json`**, depois, vá observando cada campo dentro da saída desse comando, como por exemplo:  
+
+**`kubectl get node cluster1-worker2 -o jsonpath='{.status.nodeInfo.systemUUID}'`**  
+
+O comando acima irá apresentar o **systemUUID** do node **cluster1-worker2**. Na saída em JSON, essas informações estão cada campo dentro do outro, como, **status > nodeInfo > systemUUID**  
+
+Abaixo, alguns exemplos da utilização do JSONPath considerando que eu tenho o pod **web**  
 
 * **Ver o IP do Pod**: `kubectl get pod web -o jsonpath='{.status.podIP}'`  
 * **Ver o status do Pod**: `kubectl get pod web -o jsonpath='{.status.phase}'`  
@@ -173,6 +181,17 @@ Ao lidar com centenas de nós e milhares de pods, deployments e conjuntos de ré
 * **Ver o namespace do Pod**: `-o jsonpath='{.metadata.namespace}'`  
 * **Ver o nome de um Deployment**: `kubectl get deploy web -o jsonpath='{.metadata.name}'`  
 * **Ver o número de replicas de um Deployment**: `kubectl get deploy web -o jsonpath='{.spec.replicas}'`  
+
+**Usando items[*]**  
+O items[*] é utilizado no JSONPath para percorrer todos os elementos de uma lista (array) chamada **items**. Nos itens acima, todas as consultas retornavam uma resposta só, como nome do Pod, Status do Pod, nome do Deployment...
+
+Entretanto, quando utilizamos comandos como **`kubectl get pods -o json`**, a resposta pode conter vários objetos dentro de uma lista chamada **items**.  
+
+Nesse cenário, podemos utilizar o **items[*]** para percorrer todos os elementos dessa lista e acessar as informações desejadas de cada objeto. Veja abaixo alguns exemplos:  
+
+* **Ver os nomes dos Nodes em um cluster**: `kubectl get nodes -o jsonpath='{.items[*].metadata.name}'`  
+* **Para ver as informações com quebra de linha, é usado um formato um pouco diferente**: `kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'`  
+* **Ver a versão do Kubelet**: `kubectl get nodes -o jsonpath='{.items[*].status.nodeInfo.kubeletVersion}'`  
 
 Esses são apenas alguns exemplos, pois utilizando jsonpath, é possível visualizar milhares de informações, incluindo informações de Pods, Deployments, ReplicaSets, DaemonSets, Services, entre outros...  
 <br>
