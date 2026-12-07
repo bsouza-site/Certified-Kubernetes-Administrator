@@ -13,7 +13,8 @@ nav = [
   { "04. Criação de Pods e upgrade do Master" = "pods/index.md" },
   { "07. Service Account e RBAC Role" = "sa-rbac/index.md" },
   { "17. Helm" = "helm/index.md" },
-  { "18. Kustomize" = "kustomize/index.md" }
+  { "18. Kustomize" = "kustomize/index.md" },
+  { "19. CRDs" = "crds/index.md" }
 ]
 
 extra_css = [
