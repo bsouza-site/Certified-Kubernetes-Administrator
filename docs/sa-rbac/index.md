@@ -197,7 +197,7 @@ Acesse esse Pod com o comando **`kubectl exec -it mypod -- sh`** e execute os pa
 * **Instale o curl**: `apk add --update curl`  
 * **Armazene em uma variável o token da ServiceAccount associado ao Pod**: `TOKEN=$(cat /run/secrets/kubernetes.io/serviceaccount/token)`  
 * **Exiba o seu token**: `echo $TOKEN`  
-* **Consulte a API do Kubernetes utilizando o token da ServiceAccount: `curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1 --insecure`  
+* **Consulte a API do Kubernetes utilizando o token da ServiceAccount**: `curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1 --insecure`  
 * **Tente visualizar Pods no namespace default**: `curl -H "Authorization: Bearer $TOKEN" https://kubernetes/api/v1/namespaces/default/pods --insecure`  
 
 No primeiro **curl**, foi realizado uma consulta no endpoint **/api/v1**. Esse endpoint permite consultar informações sobre os recursos da API Core v1 disponíveis, como, Pods, Services, ConfigMaps, Secrets... entre outras informações.  
