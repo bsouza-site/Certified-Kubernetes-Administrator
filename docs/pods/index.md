@@ -290,20 +290,40 @@ Durante um upgrade ou manutenção de um nó, o fluxo típico é:
 * **`kubectl uncordon`**: permite novamente o agendamento de pods no nó.  
 
 Agora, execute **`kubectl uncordon <node>`** para permitir novamente o agendamento de Pods.  
+<br>
 
 **Atualização dos nodes workers.**
+Nesse momento, é necessário atualizar os nodes workers. Para mais informações, verifique a documentação **[upgrading Linux nodes](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/upgrading-linux-nodes/)**. Acesse os nodes workers e execute os comandos abaixo:  
 
+* **Faça o unhold no pacote**: `apt-mark unhold kubeadm`
 
+⚠️ como informando na atualização do Control plane, os passos abaixo ficaram diferente da documentação do Kubernetes, pois eu iniciei a instalação adicionando a chave e o repositório manualmente.  
 
+* **Baixe a chave de assinatura pública para os repositórios de pacotes do Kubernetes**: `curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.36/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg`  
 
+* **Adicione o repositório**: `echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.36/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list`  
+* **Atualize a lista de pacotes**: `apt update`  
+* **Verifique as versões disponíveis**: `apt list -a kubeadm`  
+* **Instale a nova versão**: `apt-get install kubeadm='1.36.5-1.1'`  
+* **Execute o upgrade node**: `kubeadm upgrade node`  
+* **Verifique a versão do pacote**: `kubeadm version`  
 
+Agora, é necessário executar o comando **`kubectl drain`** para drenar os pods para outro node e atualizar o kubelet e o kubectl. O kubectl drain deve ser realizado no Control plane.  
 
+* **Execute o kubectl drain**: `kubectl drain <node> --ignore-daemonsets --force`  
 
+No comando anterior, como o node tinha Pods ainda, foi necessário usar a flag **--force**  
+Agora, volte ao node worker e execute os passos abaixo:
 
+* **Faça o unhold nos pacotes**: `apt-mark unhold kubelet kubectl`  
+* **Instale os pacotes atualizados**: `apt-get install kubelet='1.36.5-1.1' kubectl='1.36.5-1.1'`  
+* **Marque os pacotes como hold**: `apt-mark hold kubelet kubectl`  
+* **Reinicie o daemon do sistema**: `systemctl daemon-reload`  
+* **Reinicie o kubelet**: `systemctl restart kubelet`  
 
+Após esses passos, todos os nodes foram atualizados, porém, eles ainda não aceitam receber pods. 
+<div align="center"><img width="569" height="66" alt="image" src="https://github.com/user-attachments/assets/eb47d13d-e850-40ba-aae9-249d1c2b8ddb" /></div>
 
+Agora, no Control plane, execute **`kubectl uncordon <node>`** nos nós workers. Após esses passos, os nodes foram atualizados com sucesso.  
 
-
-
-
-
+⚠️ Lembrando que esses passos foram realizados em um ambiente de laboratório... em um ambiente real, os nodes workers devem ser atualizados um de cada vez...  
