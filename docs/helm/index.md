@@ -19,6 +19,7 @@ Neste contexto de Helm e Chart, um portal muito útil é o **[Artifacthub](https
 
 * App Store do Kubernetes;  
 * ou tipo um "Google dos Charts".  
+<br>
 
 ## Instalando o Helm.  
 Verifique a documentação e as formas de instalação na página do **[helm.sh](https://helm.sh/)**.  
@@ -29,6 +30,57 @@ curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scrip
 chmod 700 get_helm.sh
 ./get_helm.sh
 ```
+<br>
 
 ## Relação de comandos do Helm.  
 Abaixo, os principais comandos para utilização do Helm:  
+
+* **Instalar uma aplicação a partir de um Chart**: `helm install`  
+* **Listar as releases instaladas**: `helm list`  
+* **Listar as releases de uma namespace específica**: `helm list -n`  
+* **Atualizar uma release instalada**: `helm upgrade`  
+* **Desinstalar uma release**: `helm uninstall`  
+* **Ver o status de uma release**: `helm status`  
+* **Ver todos os detalhes de uma release**: `helm get all`  
+* **Ver os valores utilizados em uma release**: `helm get values`  
+* **Ver os manifests Kubernetes gerados pelo Helm**: `helm get manifest`  
+* **Ver o histórico de alterações de uma release**: `helm history`  
+* **Verificar se um Chart está válido**: `helm lint`  
+* **Renderizar os templates do Chart localmente**: `helm template`  
+* **Empacotar um Chart em um arquivo tgz**: `helm package`  
+* **Baixar os arquivos do Chart**: `helm pull bitnami/nginx`  
+* **Também baixar os arquivos, mas já baixar descompactado**: `helm pull --untar`  
+* **Exibir informações de um Chart**: `helm show all`
+
+**Comandos para usar com repositórios:**  
+
+* **Listar os repositórios adicionados**: `helm repo list`  
+* **Adicionar um repositório**: `helm repo add`  
+* **Atualiza o índice dos repositórios locais**: `helm repo update`  
+* **Remover um repositório**: `helm repo remove`  
+* **Gerar ou atualizar o arquivo index.yaml**: `helm repo index`  
+* **Pesquisar Charts nos repositórios adicionados**: `helm search repo`  
+* **Ver versões de um pacote existentes no repositório**: `helm search repo bitnami/nginx --versions`  
+* **Buscar Charts no artifact.hub**: `helm search hub`
+<br>
+
+## Gerenciamento de versão com Helm.
+No Helm, gerenciamento de versão significa controlar diferentes versões de um Chart e acompanhar as diferentes versões de uma release instalada no Kubernetes.  
+
+Para instalar uma versão específica de um Chart, execute os passos abaixo:  
+
+* **Pesquise os pacotes disponíveis em um repositório**: `helm search repo bitnami/nginx --versions`
+<div align="center"><img width="1112" height="231" alt="image" src="https://github.com/user-attachments/assets/b66fec3d-3a13-42bd-ac4d-da6dd3bffa67" /></div>
+
+* **No momento da instalação, devemos selecionar a versão do Chart, e não a versão do pacote**: `helm install nginx bitnami/nginx --version 25.1.1`  
+
+Após isso, toda a estrutura, como **Pod**, **Deployment**, **ReplicaSet** e **Service** foram criados.  
+
+Como eu instalei a versão do Chart **25.1.1**, a imagem do NGINX utilizada foi a **1.31.4**. Com isso, segue abaixo o Chart instalado  
+<div align="center"><img width="1117" height="39" alt="image" src="https://github.com/user-attachments/assets/57f29c51-c26b-4075-aa39-8d5453c387c2" /></div>
+<br>
+
+**Atualizando o Chart.**  
+
+
+
