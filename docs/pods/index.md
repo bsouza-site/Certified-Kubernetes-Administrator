@@ -255,6 +255,44 @@ Após esses comandos, o cluster foi atualizado com sucesso.
 ## Atualização dos nodes workers.
 Agora, devemos realizar a ação de "drenar" os pods de todos os nodes, incluindo o Control plane, inicie com os comandos abaixo:  
 
+**kubectl drain**  
+O comando **`kubectl drain`** é usado para esvaziar (drain) um nó do Kubernetes, removendo de forma controlada os Pods antes de realizar uma manutenção, como uma atualização, reinicialização ou substituição do servidor.  
+
+A flag **--ignore-daemonsets** (usada no comando abaixo) informa ao **kubectl drain** para ignorar os Pods gerenciados por um DaemonSet durante o processo de drenagem do nó.  
+
+Sem essa flag, o comando `kubectl drain` falha ao encontrar Pods de DaemonSet, pois eles não podem ser removidos da mesma forma que Pods comuns.  
+
+* **Faça a drenagem no Control plane**: `kubectl drain controlplane --ignore-daemonsets`  
+* **Faça o unhold nos pacotes**: `apt-mark unhold kubelet kubectl`  
+* **Instale os pacotes atualizados**: `apt-get install kubelet='1.36.5-1.1' kubectl='1.36.5-1.1'`  
+* **Marque os pacotes como hold**: `apt-mark hold kubelet kubectl`  
+* **Reinicie o daemon do sistema**: `systemctl daemon-reload`  
+* **Reinicie o kubelet**: `systemctl restart kubelet`
+
+Após esses passos, o Control plane foi atualizado para a versão **1.36.5**  
+<div align="center"><img width="567" height="60" alt="image" src="https://github.com/user-attachments/assets/3a99a1f9-bce5-484c-959b-645c3168b1e7" /></div>
+
+* **Libere o node para receber pods**: `kubectl uncordon controlplane`
+
+**kubectl uncordon.**  
+O comando **`kubectl uncordon`** é usado para reativar um nó (node) para receber novos Pods após uma manutenção.  
+
+**kubectl cordon**  
+O comando **`kubectl cordon`** é usado para marcar um node como cordon, e, com isso, não serão agendados novos Pods neste node.  
+
+Quando é executado o comando **`kubectl cordon <node>`**, uma Taint de **NoSchedule** é adicionada a este Node.  
+<div align="center"><img width="565" height="20" alt="image" src="https://github.com/user-attachments/assets/4dbce6d2-7965-47fe-ac5b-289268f7b03e" /></div>
+
+Durante um upgrade ou manutenção de um nó, o fluxo típico é:
+
+* **`kubectl cordon`**: impede novos Pods no nó;  
+* **`kubectl drain`**: remove os Pods existentes de forma controlada;  
+* **`kubectl uncordon`**: permite novamente o agendamento de pods no nó.  
+
+Agora, execute **`kubectl uncordon <node>`** para permitir novamente o agendamento de Pods.  
+
+**Atualização dos nodes workers.**
+
 
 
 
