@@ -270,7 +270,7 @@ Sem essa flag, o comando `kubectl drain` falha ao encontrar Pods de DaemonSet, p
 * **Reinicie o kubelet**: `systemctl restart kubelet`
 
 Após esses passos, o Control plane foi atualizado para a versão **1.36.5**  
-<div align="center"><img width="567" height="60" alt="image" src="https://github.com/user-attachments/assets/3a99a1f9-bce5-484c-959b-645c3168b1e7" /></div>
+<div align="center"><img width="566" height="57" alt="image" src="https://github.com/user-attachments/assets/0a3eed14-269c-4517-abde-73559ac9a66a" /></div>
 
 * **Libere o node para receber pods**: `kubectl uncordon controlplane`
 
@@ -281,7 +281,7 @@ O comando **`kubectl uncordon`** é usado para reativar um nó (node) para receb
 O comando **`kubectl cordon`** é usado para marcar um node como cordon, e, com isso, não serão agendados novos Pods neste node.  
 
 Quando é executado o comando **`kubectl cordon <node>`**, uma Taint de **NoSchedule** é adicionada a este Node.  
-<div align="center"><img width="565" height="20" alt="image" src="https://github.com/user-attachments/assets/4dbce6d2-7965-47fe-ac5b-289268f7b03e" /></div>
+<div align="center"><img width="561" height="18" alt="image" src="https://github.com/user-attachments/assets/4232e749-bb82-452e-b0fd-7472424b5ac6" /></div>
 
 Durante um upgrade ou manutenção de um nó, o fluxo típico é:
 
@@ -292,7 +292,7 @@ Durante um upgrade ou manutenção de um nó, o fluxo típico é:
 Agora, execute **`kubectl uncordon <node>`** para permitir novamente o agendamento de Pods.  
 <br>
 
-**Atualização dos nodes workers.**
+**Atualização dos nodes workers.**  
 Nesse momento, é necessário atualizar os nodes workers. Para mais informações, verifique a documentação **[upgrading Linux nodes](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/upgrading-linux-nodes/)**. Acesse os nodes workers e execute os comandos abaixo:  
 
 * **Faça o unhold no pacote**: `apt-mark unhold kubeadm`
@@ -322,7 +322,7 @@ Agora, volte ao node worker e execute os passos abaixo:
 * **Reinicie o kubelet**: `systemctl restart kubelet`  
 
 Após esses passos, todos os nodes foram atualizados, porém, eles ainda não aceitam receber pods. 
-<div align="center"><img width="569" height="66" alt="image" src="https://github.com/user-attachments/assets/eb47d13d-e850-40ba-aae9-249d1c2b8ddb" /></div>
+<div align="center"><img width="567" height="66" alt="image" src="https://github.com/user-attachments/assets/bbe95710-d72a-4d7b-a152-ff43936cd84e" /></div>
 
 Agora, no Control plane, execute **`kubectl uncordon <node>`** nos nós workers. Após esses passos, os nodes foram atualizados com sucesso.  
 
