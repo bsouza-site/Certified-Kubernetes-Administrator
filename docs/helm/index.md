@@ -81,6 +81,53 @@ Como eu instalei a versão do Chart **25.1.1**, a imagem do NGINX utilizada foi 
 <br>
 
 **Atualizando o Chart.**  
+O Chart anterior foi instalado, porém, ele não é o Chart mais atual e a imagem do NGINX também não é a mais atual.  
 
+Nos passos abaixo, para formar um “histórico”, irei atualizar o Chart duas vezes.  
 
+* **Primeira atualização Chart**: `helm upgrade nginx bitnami/nginx --version 25.1.5`  
+* **Segunda atualização Chart**: `helm upgrade nginx bitnami/nginx --version 25.1.9`  
 
+Após isso, utilizando o comando **`helm history nginx`**, é possível visualizar o histórico de alterações:  
+<img width="1021" height="79" alt="image" src="https://github.com/user-attachments/assets/c213d876-a39b-49cf-8ccb-1e74ea65c5d3" />
+
+**Realizando um rollback.**  
+Caso queira voltar para alguma versão anterior, execute o comando **helm rollback nginx 2**, onde **2** é o número da versão.  
+
+Nesse ponto, o Helm reverte toda a configuração para a revisão 2, mas, tecnicamente, ele não volta para a revisão **2**. Nesse processo, o Helm vai criar uma nova revisão, que nesse caso, é a revisão **4**.
+<div align="center"><img width="1026" height="100" alt="image" src="https://github.com/user-attachments/assets/5f1c9553-d6da-4f60-be4d-e050aa321871" /></div>
+
+## Criando um template a partir de um Helm Chart.
+O comando **`helm template`** pode ser usado para gravar a configuração de um Helm Chart em um arquivo YAML, sem implantar os recursos no cluster.  
+
+Isso permite gerar um arquivo YAML, possibilitando a instalação da aplicação usando **`kubectl apply`** e, ao mesmo tempo, aproveitando os parâmetros do Helm Chart e possivelmente fazendo customizações na aplicação.  
+
+Como primeiro teste, irei usar como exemplo um Chart do ArgoCD... para isso, realize os passos abaixo:  
+
+* **Adicione repositório**: `helm repo add argo https://argoproj.github.io/argo-helm`  
+* **Atualize os repositórios**: `helm repo update`  
+* **Encontre o Chart do Argo**: `helm search repo argo/argo-cd`  
+* **Para criar o template**: `helm template my-argo-cd argo/argo-cd --version 10.7.2 > argo-cd.yaml`
+
+Usando o **helm template**, é possível passar alguns parâmetros:  
+
+* **--namespace**: define o namespace onde os recursos serão considerados.  
+* **--version**: define qual versão do Helm Chart você quer utilizar.  
+* **--set**: permite alterar valores do values.yaml diretamente pela linha de comando, como por exemplo, **--set crds.install=false**  
+
+**values.yaml**  
+values.yaml
+O **values.yaml** é um dos arquivos mais importantes de um Helm Chart. Ele serve para definir os valores/configurações que serão utilizados pelos templates do Chart.  
+
+Utilizando o comando **`helm show values argo/argo-cd > values.yaml`**, devemos gerar o arquivo values.yaml.  
+
+Apenas como exemplo, pesquise pela porta **30080**, e nesse bloco de configuração, altere o campo **ClusterIP** no arquivo **values.yaml** para **NodePort**.  
+
+Agora, execute o comando **`helm template my-argo-cd argo/argo-cd -f values.yaml > argo-cd.yaml`** para renderizar o Helm Chart em YAML.  
+
+Após isso, é possível implantar o ArgoCD usando esse template **argo-cd.yaml** com o comando **`kubectl apply`**.  
+<img width="572" height="268" alt="image" src="https://github.com/user-attachments/assets/e6d76b0b-232b-4e34-b0d0-75596c6ac49a" />
+
+O ArgoCD foi implantado. A porta padrão do ArgoCD com isso tipo de implantação é **30080**.  
+
+Para descobrir a senha, execute **`kubectl get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d`** e acesse o ArgoCD com o usuário **admin**.  
