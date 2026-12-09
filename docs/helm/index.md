@@ -126,7 +126,7 @@ Apenas como exemplo, pesquise pela porta **30080**, e nesse bloco de configuraç
 Agora, execute o comando **`helm template my-argo-cd argo/argo-cd -f values.yaml > argo-cd.yaml`** para renderizar o Helm Chart em YAML.  
 
 Após isso, é possível implantar o ArgoCD usando esse template **argo-cd.yaml** com o comando **`kubectl apply`**.  
-<img width="572" height="268" alt="image" src="https://github.com/user-attachments/assets/e6d76b0b-232b-4e34-b0d0-75596c6ac49a" />
+<div align="center"><img width="572" height="268" alt="image" src="https://github.com/user-attachments/assets/e6d76b0b-232b-4e34-b0d0-75596c6ac49a" /></div>
 
 O ArgoCD foi implantado. A porta padrão do ArgoCD com isso tipo de implantação é **30080**.  
 
