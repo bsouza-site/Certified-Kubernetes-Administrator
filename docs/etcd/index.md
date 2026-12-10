@@ -8,7 +8,7 @@ Neste ponto, devemos entender a estrutura de arquivos em um cluster Kubernetes.
 * **Descrição**: este diretório contém arquivos de configuração importantes para o funcionamento do cluster Kubernetes.  
 
 * **Detalhes avançados**:  
-   * **kubelet.conf**: este arquivo é um kubeconfig que permite ao kubelet se comunicar com o kube-apiserver. Ele define as credenciais e a localização do servidor API.  
+    * **kubelet.conf**: este arquivo é um kubeconfig que permite ao kubelet se comunicar com o kube-apiserver. Ele define as credenciais e a localização do servidor API.  
    * **controller-manager.conf** e **scheduler.conf**: são arquivos usados pelos componentes **kube-controller-manager** e **kube-scheduler** para se conectarem ao kube-apiserver.  
    * **admin.conf**: é um kubeconfig que concede privilégios de administrador para o usuário ou componente que o utiliza. É frequentemente usado pelo kubectl.  
 
