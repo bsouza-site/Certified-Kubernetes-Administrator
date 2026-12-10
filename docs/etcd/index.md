@@ -3,6 +3,7 @@
 Neste ponto, devemos entender a estrutura de arquivos em um cluster Kubernetes.  
 
 **/etc/kubernetes**  
+
 * **Localização**: /etc/kubernetes  
 * **Descrição**: este diretório contém arquivos de configuração importantes para o funcionamento do cluster Kubernetes.  
 
