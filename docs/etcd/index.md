@@ -172,7 +172,7 @@ Assim que os manifestos forem movidos, o pod do etcd será encerrado em poucos s
 * **Volte o etcd.yaml**: `mv etcd.yaml /etc/kubernetes/manifests/`  
 
 Após isso, os pods voltaram a funcionar corretamente.  
-<div align="center"><img width="679" height="428" alt="image" src="https://github.com/user-attachments/assets/36b786a9-5e3c-423b-a03f-a363da82c7f6" /></div>
+<div align="center"><img width="678" height="428" alt="image" src="https://github.com/user-attachments/assets/8d9b4bc5-e391-4c89-94f2-4aeed8ef0388" /></div>
 
 ### Processo de backup usando etcdctl versão 3.7.0.
 Em outro cluster que eu tenho, o processo de backup mudou ligeiramente pois o etcdctl está na versão **3.7.0** (mais atualizado que o outro processo). Siga os passos abaixo:  
