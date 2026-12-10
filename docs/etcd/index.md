@@ -51,6 +51,7 @@ Utilizando o comando anterior, também é possível visualizar os arquivos que s
 <br>
 
 **/var/lib/etcd**  
+
 * **Localização**: /var/lib/etcd  
 * **Descrição**: este diretório é o local onde o banco de dados etcd é armazenado. O **etcd** é uma parte crítica do Kubernetes e armazena o estado do cluster.  
 
