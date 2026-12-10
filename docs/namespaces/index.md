@@ -12,7 +12,7 @@ Os namespaces são uma forma de dividir os recursos do cluster entre vários usu
 
 Não é necessário usar vários namespaces para separar recursos ligeiramente diferentes, como versões diferentes do mesmo software: use **[labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)** para distinguir recursos dentro do mesmo namespace.  
 
-**Namespaces iniciais.**
+**Namespaces iniciais.**  
 O Kubernetes começa com quatro namespaces iniciais:  
 
 * **default**: o Kubernetes inclui esse namespace para que você possa começar a usar seu novo cluster sem precisar criar um namespace primeiro.  
@@ -21,7 +21,7 @@ O Kubernetes começa com quatro namespaces iniciais:
 * **kube-public**: este namespace é legível por todos os clientes (incluindo os não autenticados). Ele é reservado principalmente para uso em clusters, caso alguns recursos precisem ser visíveis e legíveis publicamente em todo o cluster. O aspecto público deste espaço de nomes é apenas uma convenção, não um requisito.  
 * **kube-system**: o namespace para objetos criados pelo sistema Kubernetes.
 
-**Trabalhando com namespaces.**
+**Trabalhando com namespaces.**  
 Abaixo, os principais comandos para trabalhar com namespaces:  
 
 * **Ver os namespaces existentes**: `kubectl get namespace`  
@@ -45,7 +45,7 @@ Para criar um namespace em um modo declarativo, crie um arquivo YAML **namespace
 É possível criar vários namespaces (ou outros recursos) usando o mesmo arquivo, para isso, devemos apenas separar cada entrada de configuração com **---** (três traços), conforme exemplo abaixo:  
 <div align="center"><img width="199" height="194" alt="image" src="https://github.com/user-attachments/assets/e45f2ced-f1f7-4fa7-bdc3-4b87bfbc360e" /></div>
 
-* **Para apenas validar a configuração, sem necessariamente aplicar, execute**: `kubectl apply --dry-run=client --validate=true -f namespace.yaml`
+* **Para apenas validar a configuração, sem necessariamente aplicar, execute**: `kubectl apply --dry-run=client --validate=true -f namespace.yaml`  
 <br>
 
 **kubectl api-resources**  
@@ -68,7 +68,7 @@ Normalmente ele o arquivo **~/.kube/config** ou o arquivo definido na variável 
 
 * **Ver apenas o contexto atual**: `kubectl config current-context`  
 * **Mostrar apenas configurações do cluster atual**: `kubectl config view --minify`  
-* **Exibe as informações sem esconder os certificados**: `kubectl config view --raw`
+* **Exibe as informações sem esconder os certificados**: `kubectl config view --raw`  
 <br>
 
 **kubectl explain**  
