@@ -40,11 +40,11 @@ Utilizando o comando anterior, também é possível visualizar os arquivos que s
 <br>
 
 **/etc/kubernetes/manifests**  
+
 * **Localização**: /etc/kubernetes/manifests  
 * **Descrição**: neste diretório, você encontrará manifestos YAML que descrevem pods que devem ser executados diretamente pelo kubelet no nó em que ele reside.  
 
 * **Detalhes avançados**:
-
     * os manifestos neste diretório são usados principalmente para iniciar componentes principais do Kubernetes, como o **kube-apiserver**, **kube-controller-manager**, **kube-scheduler** e **etcd**.  
     * As alterações nos manifestos neste diretório refletem diretamente na configuração do cluster e podem ser uma maneira avançada de personalizar a inicialização dos componentes principais.  
     * Ao editar os arquivos nesse diretório, o Kubernetes já aplica a configuração, sem precisar reiniciar nenhum serviço.  
