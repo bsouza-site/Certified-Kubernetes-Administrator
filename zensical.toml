@@ -8,15 +8,15 @@ site_url = "https://bsouza-site.github.io/Certified-Kubernetes-Administrator/"
 nav = [
   "index.md",
   { "01. Introdução" = "00. introducao/index.md" },
-  { "02. Instalação do kubeadm" = "instalacao-kubeadm/index.md" },
-  { "03. Adicionando Workers no cluster Kubernetes" = "adicionando-workers/index.md" },
-  { "04. Criação de Pods e upgrade do Master" = "pods/index.md" },
-  { "05. Estrutura do cluster e backup do etcd" = "etcd/index.md" },
-  { "06. Namespaces e Multipods" = "namespaces/index.md" },
-  { "07. Service Account e RBAC Role" = "sa-rbac/index.md" },
-  { "17. Helm" = "helm/index.md" },
-  { "18. Kustomize" = "kustomize/index.md" },
-  { "19. CRDs" = "crds/index.md" }
+  { "02. Instalação do kubeadm" = "01. instalacao-kubeadm/index.md" },
+  { "03. Adicionando Workers no cluster Kubernetes" = "02. adicionando-workers/index.md" },
+  { "04. Criação de Pods e upgrade do Master" = "03. pods/index.md" },
+  { "05. Estrutura do cluster e backup do etcd" = "04. etcd/index.md" },
+  { "06. Namespaces e Multipods" = "05. namespaces/index.md" },
+  { "07. Service Account e RBAC Role" = "06. sa-rbac/index.md" },
+  { "17. Helm" = "16. helm/index.md" },
+  { "18. Kustomize" = "17. kustomize/index.md" },
+  { "19. CRDs" = "18. crds/index.md" }
 ]
 
 extra_css = [
