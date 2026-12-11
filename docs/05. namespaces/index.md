@@ -83,6 +83,45 @@ Outro exemplo seria **`kubectl explain pod.spec.containers.command`** para ver o
 Para ver a documentação inteira da estrutura de um recurso, use a flag **--recursive**  
 
 ## MultiPods.
+Pods são projetados para suportar múltiplos processos cooperativos (na forma de containers) que constituem uma unidade de serviço coesa. Os containers em um Pod são automaticamente alocados e agendados juntos na mesma máquina física ou virtual do cluster. Eles podem compartilhar recursos e dependências, comunicar-se entre si e coordenar o momento e a forma como são encerrados.  
 
+Os Pods em um cluster Kubernetes são utilizados de duas maneiras principais:  
 
+* **Pods que executam um único container**: o modelo “um container por Pod” é o caso de uso mais comum no Kubernetes; nesse cenário, pode-se considerar o Pod como um invólucro em torno de um único container, sendo que o Kubernetes gerencia os Pods em vez de gerenciar os containers diretamente.  
+
+* **Pods que executam múltiplos containers que precisam trabalhar em conjunto**: um Pod pode encapsular uma aplicação composta por vários containers alocados no mesmo local, que são fortemente acoplados e precisam compartilhar recursos. Esses containers formam uma unidade de serviço coesa - por exemplo, um container que disponibiliza ao público dados armazenados em um volume compartilhado, enquanto um container **[sidecar](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/)** separado atualiza ou renova esses arquivos. O Pod agrupa esses containers, recursos de armazenamento e uma identidade de rede efêmera em uma única unidade.
+
+### Criando um multipod.
+Nesse momento, será criado um Pod com dois containers. Crie o arquivo **multipod.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="644" height="256" alt="image" src="https://github.com/user-attachments/assets/3d9b0489-35ff-4a97-8c7e-87640f9310c5" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f multipod.yaml`  
+
+Utilizando o comando **`kubectl describe pod multipod`**, é possível visualizar informações dos containers no campo **Containers**.  
+<div align="center"><img width="1057" height="516" alt="image" src="https://github.com/user-attachments/assets/ab85013d-358a-4229-beb5-403d1b6ab99d" /></div>
+
+## Sidecar container.
+No Kubernetes, um Sidecar Container é um container que roda dentro do mesmo Pod que o container principal, ajudando-o com alguma função complementar.  
+
+Para criar um Pod no formato Sidecar Container, crie o arquivo **sidecar.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="564" height="359" alt="image" src="https://github.com/user-attachments/assets/b6619c8a-3398-4e59-881f-36b194fdb632" /></div>
+
+Este manifesto define um Pod chamado **sidecar** que implementa o padrão Sidecar, onde dois containers compartilham o mesmo volume temporário para trocar informações.  
+
+* **Armazenamento compartilhado (volumes)**: cria um volume emptyDir chamado **cache-volume** com limite de 500Mi. Esse volume existe enquanto o Pod estiver rodando e é compartilhado entre os dois containers.  
+* **test-container-1 (busybox)**: atua como container auxiliar. Ele escreve a mensagem “CKA 2026” dentro do arquivo index.html no diretório /messages (que está apontando para o cache-volume).  
+* **test-container-2 (nginx)**: atua como a aplicação principal. Ele monta o mesmo cache-volume na sua pasta padrão de arquivos web (/usr/share/nginx/html), permitindo que o servidor nginx sirva o arquivo index.html criado pelo primeiro container.  
+
+Após isso, execute o comando abaixo no container do nginx para ler as informações escritas no diretório do nginx.
+
+* `kubectl exec -it sidecar -c test-container-2 -- cat /usr/share/nginx/html/index.html`  
+
+### Configurando o registro de aplicativos.
+No exemplo abaixo, será criado um Pod contendo dois containers, onde o Pod **busydate** irá gravar a data e a hora em um arquivo de log a cada 60 segundos e o Pod **nginx** irá fornecer essas informações pelo diretório /usr/share/nginx/html...
+<div align="center"><img width="624" height="406" alt="image" src="https://github.com/user-attachments/assets/f330bda9-9ce0-464b-ac4a-eb53f3c55530" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f pod.yaml`  
+
+Para ver os dados sendo gravados no diretório do nginx, execute **`kubectl exec exam2-task3 -c nginx -- cat /usr/share/nginx/html/date.log`**  
+<div align="center"><img width="674" height="36" alt="image" src="https://github.com/user-attachments/assets/a6d2b5ec-1bb5-469d-9086-91420f7eebd8" /></div>
 
