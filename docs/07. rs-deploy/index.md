@@ -53,6 +53,7 @@ O **`kubectl scale`** é o comando usado para alterar manualmente a quantidade d
 * **Modificar o número de réplicas**: `kubectl scale rs my-replicaset --replicas=10`  
 
 No comando anterior, o **`kubectl scale`** foi usado para um ReplicaSet, mas ele também pode ser usado com:  
+
 * Deployment;  
 * ReplicaSet;  
 * StatefulSet.  
