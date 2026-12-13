@@ -233,4 +233,113 @@ Para criar um **ClusterRole** e **ClusterRoleBinding** para uma Service Account,
 <br>
 
 ### Configurando o RBAC para usuários.
+O Kubernetes não possui objetos de usuário. As contas de usuário consistem em um certificado autorizado, complementado por definições de autorização conforme estabelecido no RBAC. Para criar uma User Account, devem ser executados os seguintes passos:  
+
+**1.** Criar um par de chave pública/privada;  
+**2**.	Criar um Certificate Signing Request;  
+**3**.	Assinar o certificado;  
+**4**.	Criar um arquivo de configuração que usa essas chaves para acessar o cluster;  
+**5**.	Criar uma Role RBAC;  
+**6**.	Criar uma RoleBinding RBAC.  
+
+Como laboratório, siga os passos abaixo:
+
+* **Crie o namespace students**: `kubectl create ns students`  
+* **Crie o namespace staff**: `kubectl create ns staff`  
+* **Verifique o contexto atual**: `kubectl config get-contexts`  
+
+Agora, no Linux, crie um usuário e altere sua senha... para isso, siga os passos abaixo:  
+
+* `useradd -m -G sudo -s /bin/bash bsouza`  
+* `passwd bsouza`  
+
+Acesse o perfil desse usuário e crie as chaves:  
+
+* **Criar a chave privada**: `openssl genrsa -out bsouza.key 2048`  
+* **Criar a Requisição de Assinatura (CSR)**: `openssl req -new -key bsouza.key -out bsouza.csr -subj "/CN=bsouza/O=k8s"`  
+* **Use a Certificate Signing Request para criar um certificado PKI**: `sudo openssl x509 -req -in bsouza.csr -CA /etc/kubernetes/pki/ca.crt -CAkey /etc/kubernetes/pki/ca.key -CAcreateserial -out bsouza.crt -days 1800`  
+
+Agora, nesse próximo passo, devemos alterar os arquivos de credenciais do Kubernetes para o novo usuário... para isso, siga os comandos abaixo:  
+
+* **Crie o diretório .kube**: `mkdir /home/bsouza/.kube`  
+* **Copie o arquivo admin.conf**: `sudo cp -i /etc/kubernetes/admin.conf /home/bsouza/.kube/config`  
+* **Mude as permissões**: `sudo chown -R bsouza:bsouza /home/bsouza/.kube`  
+* **Configure as credenciais**: `kubectl config set-credentials bsouza --client-certificate=bsouza.crt --client-key=bsouza.key`  
+
+Crie um context default para o novo usuário:
+
+* **Set o contexto**: `kubectl config set-context bsouza-context --cluster=kubernetes --namespace staff --user bsouza`  
+* **Selecione para usar esse contexto**: `kubectl config use-context bsouza-context`
+
+Veja com comando **`kubectl config get-contexts`** que já estou usando o novo contexto:  
+<div align="center"><img width="566" height="58" alt="image" src="https://github.com/user-attachments/assets/0f69a178-bbdf-4e20-9593-dd65e8039049" /></div>
+
+* **Crie a Role staff**: `kubectl create role staff -n staff --verb=get,list,watch,create,update,patch,delete --resource=deployments,replicasets,pods`  
+* **Crie a RoleBinding**: `kubectl create rolebinding -n staff staff-role-binding --user=bsouza --role=staff`  
+
+Após esses passos, foi possível realizar ações no namespace **staff**, como criar Pods, criar Deployments, entre outros processos...  
+<br>
+
+**Risco de segurança ao copiar o admin.conf.**  
+Os passos acima instruem a copiar o **/etc/kubernetes/admin.conf** para a pasta do usuário. Embora isso funcione para criar a estrutura e o endereço do cluster, esse arquivo contém o certificado de super-administrador (**kubernetes-admin**). Mesmo configurando o RBAC restrito no bsouza-context, o usuário pode facilmente contornar o bloqueio apenas rodando **`kubectl config use-context kubernetes-admin@kubernetes`** dentro do próprio terminal, ganhando poder total no cluster.  
+
+Antes de entregar esse usuário para o usuário final, é recomendado executar os comandos abaixo para remover o administrador do Kubernetes desse arquivo **config**  
+
+* `kubectl --kubeconfig=/home/bsouza/.kube/config config unset users.kubernetes-admin`  
+* `kubectl --kubeconfig=/home/bsouza/.kube/config config unset contexts.kubernetes-admin@kubernetes`  
+
+⚠️ Lembrando que estes comandos devem ser executados na conta do usuário final, e não como root.  
+
+### Criando uma Role de apenas visualização.
+No exemplo anterior, foi criado uma Role onde o usuário tem acesso a algumas funções (verbs) no namespace **staff** para trabalhar com Pod, Deployment e Replicasets.  
+
+Agora, será criado uma nova Role de apenas visualização para visualizar itens do namespace **default**. Para isso, siga os passos abaixo:  
+
+* **Crie a Role**: `kubectl create role visualizador -n default --verb=list,get,watch --resource=deployments,replicasets,pods`  
+* **Crie a RoleBinding**: `kubectl create rolebinding visualizador --user=bsouza --role=visualizador`  
+
+Nos exemplos acima, **visualizar** é o nome da Role e da RoleBinding. Após esses passos, o usuário que foi criado já consegue visualizar informações no namespace **default**.  
+<div align="center"><img width="460" height="44" alt="image" src="https://github.com/user-attachments/assets/0217cea5-c292-4483-8643-ad1ca5604d1a" /></div>
+<br>
+
+## Security Context.
+No Kubernetes, Security Context é o conjunto de configurações que define com quais permissões e características de segurança um Pod ou container vai executar.  
+
+O Security Context permite definir configurações de segurança em diferentes níveis:  
+
+* **Pods**: configurações que afetam todos os containers dentro de um Pod.  
+* **Containers**: configurações específicas para cada container individual.  
+
+Isso inclui definir permissões de usuário, grupos, privilégios de root, controles de acesso ao sistema de arquivos e mais.  
+
+**Configurações de Security Context.**  
+Aqui estão algumas das configurações mais comuns que podem ser usadas nos Security Contexts:  
+<div align="center"><img width="590" height="224" alt="image" src="https://github.com/user-attachments/assets/5b4d59a0-4681-41fc-a0f0-5a102e7b854e" /></div>
+
+**Criando um primeiro Pod com Security Context.**  
+Crie o arquivo **security-context.yaml** com o conteúdo abaixo para criação de um Pod com Security Context:  
+<div align="center"><img width="382" height="406" alt="image" src="https://github.com/user-attachments/assets/9085b0d9-44aa-4e84-a405-76c169cb30c9" /></div>
+
+Após aplicar esse Pod, acesse o mesmo com o comando **`kubectl exec -it security-context-pod -- sh`** e execute o comando **`ps`**  
+<div align="center"><img width="294" height="72" alt="image" src="https://github.com/user-attachments/assets/14a71537-3237-4836-95e3-09cae47a1817" /></div>
+
+Como pode ser visto no exemplo acima, os processos no container estão sendo executados pelo usuário de UID 1000, conforme definido no campo **securityContext**.  
+
+Como a configuração acima, eu consigo criar, apagar e remover arquivos em **/data/demo** dentro do container, mas não consigo manusear arquivos em outro diretórios.  
+
+Para entender as definições de Security Context do arquivo acima:  
+
+* **securityContext**: esse primeiro securityContext é o SecurityContext do **Pod**. Define configurações que valem como padrão para os containers do Pod.  
+
+    * **runAsUser**: define o UID do usuário Linux que executará os processos dos containers.  
+    * **runAsGroup**: define o GID primário do processo.  
+    * **fsGroup**: define um grupo adicional para acesso aos volumes utilizados pelo Pod.  
+
+* **securityContext**: o segundo securityContext é o SecurityContext do **container**. Define configurações específicas daquele container.  
+* **allowPrivilegeEscalation**: impede que o processo dentro do container aumente seus privilégios em relação aos privilégios que recebeu inicialmente.  
+
+
+
+
+
 
