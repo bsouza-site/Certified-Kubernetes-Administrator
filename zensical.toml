@@ -14,6 +14,7 @@ nav = [
   { "05. Estrutura do cluster e backup do etcd" = "04. etcd/index.md" },
   { "06. Namespaces e Multipods" = "05. namespaces/index.md" },
   { "07. Service Account e RBAC Role" = "06. sa-rbac/index.md" },
+  { "08. ReplicaSet e Deployment" = "07. rs-deploy/index.md" },
   { "17. Helm" = "16. helm/index.md" },
   { "18. Kustomize" = "17. kustomize/index.md" },
   { "19. CRDs" = "18. crds/index.md" }
