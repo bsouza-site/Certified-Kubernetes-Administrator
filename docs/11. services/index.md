@@ -193,3 +193,22 @@ Após essas configurações, é possível visualizar as entradas existentes na c
 
 Para finalizar, abaixo, um fluxo de comunicação entre Ingress, Service e Deployment.  
 <div align="center"><img width="636" height="497" alt="image" src="https://github.com/user-attachments/assets/32c11fd5-51d5-4166-9e89-2a10cbe7654f" /></div>
+<br>
+
+### Usando certificados TLS no Ingress.
+Para usar certificados TLS no Ingress, primeiramente é necessário criar o Secret contendo os certificados, para isso, siga os passos considerando que você já tem os certificados.  
+
+* **Crie a chave privada .pem**: `mv privatekey.key privatekey.pem`  
+* **Crie a cadeia de certificados**: `cat certificate.crt intermediate.crt > fullchain.pem`  
+* **Crie o Secret do certificado**: `kubectl create secret tls **NAME** --cert=fullchain.pem --key=privatekey.pem --namespace **NAMESPACE**`  
+
+Agora, no arquivo de manifesto do Ingress, é necessário informar os campos conforme abaixo:
+<div align="center"><img width="239" height="114" alt="image" src="https://github.com/user-attachments/assets/c9a8aab8-44c0-4a75-b1f0-e66bd8cc0b5b" /></div>
+
+Para entender essas configurações:  
+
+* **tls.hosts**: lista de hosts que utilizarão esse certificado.  
+* **tls.secretName**: diz ao Ingress Controller para buscar um recurso do tipo Secret no Kubernetes que tenha o nome exato de **web**. É dentro desse Secret que devem estar armazenados o certificado público (tls.crt) e a chave privada (tls.key).  
+
+Após esses procedimentos, as páginas passaram a funcionar via https, porém, a porta do Ingress muda... para ver a porta para 443, execute **kubectl get svc -A | grep -i ingress**  
+<div align="center"><img width="791" height="23" alt="image" src="https://github.com/user-attachments/assets/32f297bc-7297-45a7-b73a-ec7862cb8d97" /></div>
