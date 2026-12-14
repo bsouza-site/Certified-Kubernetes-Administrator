@@ -1,5 +1,63 @@
 # Services.
 ## ClusterIP.
+Um serviço ClusterIP é um tipo de serviço no Kubernetes que fornece conectividade interna dentro do cluster. Ele atribui um endereço IP virtual exclusivo ao serviço, permitindo que os pods dentro do cluster acessem o serviço usando esse endereço IP. No entanto, o serviço não é acessível a partir de fora do cluster por padrão.  
+
+**Quando usar um serviço ClusterIP?**  
+Os serviços ClusterIP são frequentemente usados para expor aplicativos internos dentro do cluster. Alguns cenários comuns incluem:  
+
+**1.  Comunicação interna**: Quando os pods em um namespace precisam se comunicar com um serviço em outro namespace.  
+**2.	Balanceamento de carga interno**: Ao distribuir o tráfego entre vários pods de backend para uma carga de trabalho interna.  
+**3.	Aplicativos internos**: quando você deseja fornecer acesso a aplicativos internos, como bancos de dados ou serviços de mensagens, apenas para pods dentro do cluster.  
+
+**Como configurar um serviço ClusterIP?**  
+A configuração de um serviço ClusterIP envolve os seguintes passos:  
+
+**1.	Criar Pods**: você precisa ter um ou mais pods em execução no cluster que deseja acessar por meio do serviço.  
+**2.	Definir um serviço**: crie um recurso de serviço com um tipo definido como ClusterIP. Isso designa o serviço como um serviço ClusterIP.  
+**3.	Selecionar Pods**: No recurso do serviço, especifique um seletor que corresponda aos pods que deseja expor por meio do serviço.  
+**4.	Definir portas**: configure as portas que o serviço deve usar para redirecionar o tráfego para os pods. Você pode mapear as portas do serviço para as portas de destino nos pods.  
+**5.	Acessar o serviço**: os pods dentro do cluster podem acessar o serviço usando o endereço IP virtual do ClusterIP e a porta configurada.  
+
+**Limitações dos serviços ClusterIP.**
+É importante lembrar que os serviços ClusterIP são acessíveis apenas internamente no cluster. Se você precisar tornar um serviço acessível de fora do cluster, considere a utilização de outros tipos de serviços, como NodePort ou LoadBalancer, que fornecem acessibilidade externa.  
+
+Os serviços ClusterIP são uma ferramenta valiosa para conectar internamente os componentes do seu aplicativo e garantir uma comunicação eficaz entre os pods no Kubernetes.  
+<br>
+
+**Criando o primeiro service ClusterIP.**  
+Inicie criando o arquivo **svc-deployment.yaml** com o conteúdo abaixo para criar um Deployment.
+<div align="center"><img width="353" height="341" alt="image" src="https://github.com/user-attachments/assets/02876eb0-ae3a-4eb5-a64b-81e8d5c2448f" /></div>
+
+* **Aplique essa configuração**: `kubectl apply -f svc-deployment.yaml`  
+
+No arquivo anterior, a linha **deployment: my-svc-deployment** é o rótulo para identificar o Deployment.  
+
+Identifique essa label com o comando **`kubectl get pods --show-labels`**  
+<div align="center"><img width="853" height="51" alt="image" src="https://github.com/user-attachments/assets/2ef14fdc-f05d-4c62-9f2e-3489e5976d29" /></div>
+<br>
+
+**Criação do Service.**  
+Crie o arquivo **clusterIP.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="307" height="232" alt="image" src="https://github.com/user-attachments/assets/dffc6d84-b68f-4f85-84d3-9e56541e1451" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f clusterIP.yaml`  
+* **Para ver os serviços criados**: `kubectl get svc -A`  
+* **Para ver uma descrição do Service**: `kubectl describe svc my-app-service`  
+* **Esse mesmo Service pode ser gerado com o comando**: `kubectl expose deployment svc-deployment --name=my-app-service --selector=deployment=my-svc-deployment --port=80 --protocol=TCP --type=ClusterIP`  
+
+Para entender a configuração criada:
+
+* **apiVersion**: define a versão da API do Kubernetes usada para criar este recurso.  
+* **kind**: especifica o tipo de recurso que está sendo criado, neste caso, um **Service**  
+* **metadata.name**: nome desse Service.  
+* **spec.selector**: define o mecanismo de busca de pods. O Kubernetes vai direcionar o tráfego deste serviço para todos os pods que possuírem a label **deployment: my-svc-deployment** em seus metadados.  
+* **ports**:  
+   * **protocol**: o protocolo de transporte utilizado para a comunicação (TCP).  
+   * **port**: a porta em que o Service escuta internamente. Outras aplicações dentro do cluster vão enviar requisições para **my-app-service:80.**  
+   * **targetPort**: a porta do container/Pod para onde o serviço vai redirecionar o tráfego recebido na porta 80.  
+* **type**: define o tipo do serviço. **ClusterIP** é o tipo padrão e expõe o serviço apenas internamente no cluster em um IP privado virtual. Ele não fica visível/acessível para a internet externa sem o uso de um Ingress ou Port-Forward.
+
+**Execute um teste rápido de comunicação para esse Service**: `kubectl run teste-curl --rm -it --image=curlimages/curl -- http://my-app-service:80`  
 
 ## NodePort.
 
