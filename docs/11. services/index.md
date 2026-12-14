@@ -20,7 +20,7 @@ A configuração de um serviço ClusterIP envolve os seguintes passos:
 **5.	Acessar o serviço**: os pods dentro do cluster podem acessar o serviço usando o endereço IP virtual do ClusterIP e a porta configurada.  
 <br>
 
-**Limitações dos serviços ClusterIP.**
+**Limitações dos serviços ClusterIP.**  
 É importante lembrar que os serviços ClusterIP são acessíveis apenas internamente no cluster. Se você precisar tornar um serviço acessível de fora do cluster, considere a utilização de outros tipos de serviços, como NodePort ou LoadBalancer, que fornecem acessibilidade externa.  
 
 Os serviços ClusterIP são uma ferramenta valiosa para conectar internamente os componentes do seu aplicativo e garantir uma comunicação eficaz entre os pods no Kubernetes.  
