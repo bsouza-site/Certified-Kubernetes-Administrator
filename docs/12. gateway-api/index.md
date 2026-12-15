@@ -32,6 +32,8 @@ A figura a seguir ilustra as relações entre os três tipos estáveis da Gatewa
 <div align="center"><img width="441" height="95" alt="image" src="https://github.com/user-attachments/assets/63cff353-bc43-44b6-b331-d25cbdebc4ce" /></div>
 <br>
 
+Em caso de dúvidas, verifique a documentação do **[gateway api](https://gateway-api.sigs.k8s.io/docs/introduction/)**  
+
 ## Instalação do Nginx Gateway Fabric.
 O **Nginx Gateway Fabric** é um projeto de código aberto da F5/NGINX que implementa a especificação da Kubernetes Gateway API utilizando o NGINX como plano de dados.  
 
