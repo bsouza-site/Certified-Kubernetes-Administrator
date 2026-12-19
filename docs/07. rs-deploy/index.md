@@ -57,3 +57,22 @@ No comando anterior, o **`kubectl scale`** foi usado para um ReplicaSet, mas ele
 * Deployment;  
 * ReplicaSet;  
 * StatefulSet.  
+
+## Deployment.
+O **Deployment** no Kubernetes é um recurso que define o estado desejado de uma aplicação em execução. Ele permite que você descreva, atualize e gerencie aplicações de forma declarativa. Ao utilizar Deployments, você não precisa se preocupar com os detalhes da implementação, pois o Kubernetes cuidará automaticamente do processo de implantação e atualização.  
+
+Um Deployment permite que você:  
+
+* Defina quantas réplicas da aplicação deve existir;  
+* Garanta alta disponibilidade;  
+* Realize atualizações sem downtime (rolling update);  
+* Faça rollback para versões anteriores;  
+* Mantenha os pods sempre no estado desejado.  
+
+Em resumo: você descreve o **estado desejado**, e o Kubernetes garante que ele seja mantido.  
+
+* **É possível criar um Deployment via linha de comando, para isso, execute**: `kubectl create deployment nginx-deployment-0 --image=nginx:1.14.2 --replicas=3`  
+
+Com o comando anterior, podemos usar o **`--dry-run=client -o yaml`** para gerar o primeiro arquivo de manifesto de Deployment.  
+
+* `kubectl create deployment nginx-deployment-0 --image=nginx:1.14.2 --replicas=3 --dry-run=client -o yaml > deployment.yaml`  
