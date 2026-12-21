@@ -278,8 +278,48 @@ Após isso, o ReplicaSet foi atualizado com a versão atual da imagem **1.21.1**
 <div align="center"><img width="788" height="90" alt="image" src="https://github.com/user-attachments/assets/9fcf8d12-d4fd-4e82-93ef-9ec3319500df" /></div>
 
 ### Dimensionamento de aplicativos.
+No Kubernetes, dimensionamento de aplicativos (_auto scaling_) é o processo de aumentar ou diminuir a quantidade de recursos disponíveis para uma aplicação, conforme a demanda.  
+
+**kubectl autoscale**  
+O comando **`kubectl autoscale`** é usado para criar um Horizontal Pod Autoscaler (HPA) para um recurso, normalmente um Deployment.  
+
+Uma forma padrão de dimensionar um recurso no Kubernetes, no caso, um Deployment, é utilizando o comando **`kubectl autoscale`**  
+
+Neste comando, estou fazendo o dimensionamento do Deployment **mondeploy** para no mínimo 5 réplicas e máximo de 10 réplicas  
+
+* `kubectl autoscale deployment mondeploy --min=5 --max=10`  
+<br>
 
 ### HPA.
+Aproveito que foi utilizado o comando **`kubectl autoscale`** para entrar no assunto HPA.  
+
+O HPA (Horizontal Pod Autoscaler) no Kubernetes é um recurso que aumenta ou diminui automaticamente a quantidade de Pods de uma aplicação, com base em métricas de uso.  
+
+Com o HPA, podemos ajustar automaticamente o número de réplicas de um conjunto de pods, assegurando que nosso aplicativo tenha sempre os recursos necessários para performar eficientemente, sem desperdiçar recursos. O HPA é como um maestro que, com a batuta das métricas, rege a orquestra de pods, assegurando que a harmonia seja mantida mesmo quando a sinfonia do tráfego de rede atinge seu crescendo.  
+<div align="center"><img width="675" height="26" alt="image" src="https://github.com/user-attachments/assets/6c6b141a-9d86-4822-9186-a623c20e54e6" /></div>
+
+No exemplo acima, eu já tenho o HPA criado com o comando **`kubectl autoscale`**  
+Para entender a saída desse comando:  
+
+* **NAME**: nome da regra do Autoscaler;  
+* **REFERENCE**: recurso do Kubernetes que o HPA está monitorando e escalando;  
+* **TARGETS**: **ponto crítico**: o alvo desejado é manter a CPU em 80%, mas o uso atual está <unknown> (desconhecido);  
+* **MINPODS**: quantidade mínima de Pods que o HPA pode manter rodando;  
+* **MAXPODS**: máximo de Pods que o HPA pode criar em momentos de pico;  
+* **REPLICAS**: número de Pods ativos no momento (atualmente no limite mínimo);  
+
+**Por que o valor está <unknown>?**  
+O status <unknown> na CPU acontece por dois motivos principais:  
+
+* **Falta do metrics server no cluster**: isso pode acontecer se o Kubernetes não possuir o componente metrics server instalado ou funcionando para coletar o uso de recursos dos Pods (mas no meu caso, já está funcionando);  
+* **Falta de resources.requests.cpu no Deployment**: o container do Deployment **mondeploy** não possui a propriedade **resources.requests.cpu** configurada em seu manifesto YAML. O HPA precisa dessa referência para calcular a porcentagem de uso.  
+
+**Neste ponto, remova o HPA já existente**: `kubectl delete hpa mondeploy`  
+
+Agora, crie o HPA para o Deployment **mondeploy** para trabalhar com a porcentagem de CPU de 80%  
+
+* `kubectl autoscale deployment mondeploy --min=5 --max=10 --cpu=80%`  
+<br>
 
 ### Utilizando configurações avançadas para o ScaleUp e ScaleDown usando HPA.
 
