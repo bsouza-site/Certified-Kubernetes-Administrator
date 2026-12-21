@@ -361,6 +361,7 @@ Abaixo, devemos entender a funcionalidade de cada componente do VPA.
 * **VPA Admission Controller**: é o responsável por aplicar as recomendações de CPU e memória nos Pods durante sua criação, ajustando os recursos conforme as recomendações do VPA.  
 * **VPA Updater**: monitora os Pods existentes e identifica aqueles que precisam ser atualizados. Quando necessário, remove os Pods para que sejam recriados com os novos recursos recomendados.  
 * **VPA Recommender**: analisa o histórico de utilização de CPU e memória dos containers e calcula recomendações de recursos adequadas para cada Pod.  
+<br>
 
 **Laboratório de Vertical Pod Autoscaler.**  
 O objetivo deste laboratório é criar um Deployment, configurar o VPA para monitorar o consumo de CPU e memória e visualizar as recomendações de recursos.
