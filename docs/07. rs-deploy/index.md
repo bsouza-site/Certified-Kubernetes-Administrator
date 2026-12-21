@@ -14,6 +14,7 @@ Um ReplicaSet garante que um número específico de réplicas de pods esteja em 
 Isso significa que você pode nunca precisar manipular objetos ReplicaSet: use um Deployment em vez disso e defina sua aplicação na seção de especificação.  
 
 Aqui estão algumas características e funcionalidades-chave de um ReplicaSet:  
+<br>
 
 **1. Definição de réplicas**: você pode especificar o número desejado de réplicas (pods idênticos) que o ReplicaSet deve manter em execução.  
 **2.	Seletores de rótulo**: o ReplicaSet usa seletores de rótulo para identificar os pods que fazem parte de seu conjunto gerenciado. Isso permite que você aplique o ReplicaSet a um grupo específico de pods.  
@@ -21,6 +22,7 @@ Aqui estão algumas características e funcionalidades-chave de um ReplicaSet:
 **4.	Escalabilidade**: o ReplicaSet permite que você dimensione horizontalmente um aplicativo, aumentando ou diminuindo o número de réplicas, conforme necessário.  
 **5.	Autorrecuperação**: Se algum dos pods em execução gerenciados pelo ReplicaSet falhar por qualquer motivo, o ReplicaSet automaticamente cria um novo pod para substituí-lo e manter o número desejado de réplicas.  
 **6.**	Os ReplicaSet podem ser abreviados como **rs** no Kubernetes.  
+<br>
 
 **Criando o meu primeiro ReplicaSet.**  
 Crie o arquivo **rs.yaml** com o conteúdo abaixo:  
@@ -76,3 +78,136 @@ Em resumo: você descreve o **estado desejado**, e o Kubernetes garante que ele 
 Com o comando anterior, podemos usar o **`--dry-run=client -o yaml`** para gerar o primeiro arquivo de manifesto de Deployment.  
 
 * `kubectl create deployment nginx-deployment-0 --image=nginx:1.14.2 --replicas=3 --dry-run=client -o yaml > deployment.yaml`  
+
+Após o comando abaixo, foi gerado o arquivo de Deployment abaixo:  
+<div align="center"><img width="300" height="419" alt="image" src="https://github.com/user-attachments/assets/e9cb2fa9-5a5a-4960-86df-6c76c394beaa" /></div>
+
+Os campos grifados em amarelo não serão usados nesse momento e podem ser apagados.  
+
+* **Aplique a configuração**: `kubectl apply -f deployment.yaml`  
+* **Ver os Deployments existentes**: `kubectl get deploy`  
+
+Para entender todas as configurações do Deployment:  
+
+* **apiVersion**: indica a versão da API do Kubernetes usada para criar o recurso. A versão **apps/v1** é a API estável para criar recursos básicos.  
+* **kind**: define o tipo de recurso que será criado, nesse caso, **Deployment**.  
+* **metadata.labels**: rótulos do Deployment usados para organização e seleção.  
+* **metadata.name**: nome do Deployment. Deve ser único dentro do namespace.  
+* **spec**: especificações de como o Deployment deve se comportar.  
+   * **replicas**: quantidade de réplicas dos Pods.  
+* **selector.matchLabels**: este campo deve combinar exatamente com os labels dos Pods. Isso evita que o deployment gerencie pods errados.  
+* **strategy**: define a estratégia de atualização (rolling update, recreate, etc.). Como está vazio, o Kubernetes usa o padrão **rolling update**, isso atualiza os pods aos poucos, sem downtime.  
+* **template**: define o modelo dos Pods que o Deployment cria.  
+   * **metadata**: informações relacionadas aos Pods que serão criados.  
+   * **labels**: os labels que serão aplicados aos Pods. Precisam ser os mesmos do matchLabels.  
+* **spec.container.image**: imagem que será usada no container.  
+* **spec.container.name**: nome do container.
+
+Ao criar um **Deployment**, consequentemente é criado um ReplicaSet e os Pods. Utilize o comando **`kubectl get deployments ; kubectl get rs ; kubectl get pods`** para ver toda a estrutura.  
+<div align="center"><img width="563" height="144" alt="image" src="https://github.com/user-attachments/assets/8fd65ab0-2ab3-4d10-9d9d-ad12c584d7e0" /></div>  
+
+Para entender melhor a saída desse comando.  
+
+* **nginx-deployment-0**: é o Deployment;  
+* **nginx-deployment-0-574ff9cf67**: é o ReplicaSet, grifado em amarelo é a hash;  
+* **nginx-deployment-0-574ff9cf67-**: são os Pods, grifado em amarelo são as hashs de cada Pod.  
+<br>
+
+**Atualizações do projeto.**
+No Deployment anterior, foi utilizado a imagem do nginx **1.14.2**. Agora, esse Deployment será atualizado e existem algumas formas para fazer isso...  
+
+**1.** Abrir o arquivo do Deployment e alterar a imagem no campo image;  
+**2.** Executar o comando **`kubectl edit deployment`** e também altere a imagem no campo **image**;  
+<br>
+
+**kubectl set image**  
+O comando **`kubectl set image`** é usado para alterar a imagem de container de um recurso Kubernetes, normalmente um Deployment, DaemonSet ou StatefulSet. Na prática, ele é muito usado para atualizar a versão de uma aplicação.  
+
+* **Para atualizar uma imagem com o comando kubectl set image, execute**: `kubectl set image deployment nginx-deployment-0 nginx=nginx:1.9.1`  
+
+Após isso, o Deployment foi atualizado com a nova imagem:  
+<div align="center"><img width="990" height="40" alt="image" src="https://github.com/user-attachments/assets/afc030a9-b532-45c1-8924-cabadd48cae9" /></div>
+
+Executando **`kubectl get rs -o wide`**, é possível visualizar que agora existem dois ReplicaSets para esse Deployment... isso indica que o outro ReplicaSet pode ser usado para fazer o rollback da aplicação (se necessário).  
+<div align="center"><img width="846" height="57" alt="image" src="https://github.com/user-attachments/assets/0684d7b3-2678-4713-8fa4-c7365441eb43" /></div>
+<br>
+
+**Revision.**  
+No contexto do Kubernetes (e especialmente em relação a Deployments), o revision (revisão) é o número da versão que identifica uma alteração ou estado específico na configuração do seu aplicativo. Ele funciona como um “ponto de restauração” no histórico de implantação da sua aplicação.  
+
+**Como o Revision funciona na prática?**  
+No Kubernetes, um **Deployment** não gerencia os Pods diretamente. Em vez disso, ele gerencia **ReplicaSets**, e cada ReplicaSet gerencia um grupo de Pods.  
+
+**1. Alteração de configuração**: toda vez que você altera a especificação do Pod no seu Deployment (por exemplo, atualiza a imagem do contêiner de v1.0 para v2.0 ou muda uma variável de ambiente), o Kubernetes cria um **novo ReplicaSet**.  
+**2. Incremento do revision**: o Kubernetes associa esse novo ReplicaSet a um número de revisão incremental (revision: 1, revision: 2, revision: 3, e assim por diante).  
+**3. Rollout gradual**: o Deployment passa a escalar o ReplicaSet da revisão nova para cima e o ReplicaSet da revisão antiga para zero.  
+<br>
+
+**Revision History Limit.**  
+O **revisionHistoryLimit** é um parâmetro do Deployment que define quantas revisões (ReplicaSets antigos) o Kubernetes deve manter no histórico para permitir rollback.  
+
+Em outras palavras: ele controla até quantas versões anteriores do Deployment você pode voltar usando **kubectl rollout undo**. Esta configuração deve ser aplicada no campo spec da configuração do seu Deployment.  
+<div align="center"><img width="230" height="28" alt="image" src="https://github.com/user-attachments/assets/2551c64c-36a4-457d-9fef-09f0cc89a3f6" /></div>  
+<br>
+
+**kubectl rollout history**  
+É possível visualizar o histórico de rollout com o comando **`kubectl rollout history deployment`** e informe o deployment.  
+<div align="center"><img width="283" height="81" alt="image" src="https://github.com/user-attachments/assets/19fff6b4-bf67-4118-aa23-440a3fbf03c8" /></div>
+
+Para ver mais detalhes de um deployment, utilize o parâmetro **--revision** e informe a revisão que será utilizada.  
+
+* **Ver uma revisão específica**: `kubectl rollout history deployment nginx-deployment --revision 3`  
+
+Para realizar um rollback para uma versão especifica, utilize o parâmetro **--to-revision=**  
+
+* **Voltar o rollback para uma versão específica**: `kubectl rollout undo deployment nginx-deployment --to-revision=4`  
+
+A configuração de revisão pode ser encontrada com o comando **kubectl describe deployment** no campo **Annotations**.  
+<div align="center"><img width="554" height="17" alt="image" src="https://github.com/user-attachments/assets/f80f98f0-6edb-43ac-9f7d-fefb1fecc61d" /></div>
+<br>
+
+**kubectl rollout undo**  
+O **`kubectl rollout undo`** é o comando usado para desfazer (rollback) uma atualização de um recurso do Kubernetes - normalmente um Deployment (mas também funciona com DaemonSet e StatefulSet).  
+
+Em termos simples: ele volta o recurso para uma versão anterior que estava funcionando.  
+
+* **Para executar o rollback**: `kubectl rollout undo deployment nginx-deployment`  
+* Utilize **-n** para informar o namespace, se necessário.  
+<br>
+
+**kubectl rollout pause**  
+O comando **`kubectl rollout pause`** serve para pausar um rollout em andamento ou impedir que novas alterações disparem um rollout. Basicamente, você congela o Deployment.  
+
+O que acontece na prática é:  
+* O deployment entra em estado **paused**;  
+* Alterações no Deployment não criam novos ReplicaSet;  
+* Pods não são atualizados;  
+* O estado atual continua rodando normalmente.  
+
+Muito útil quando você quer fazer várias mudanças antes de liberar tudo de uma vez.  
+
+* **Para pausar um deployment**: `kubectl rollout pause deployment`  
+<br>
+
+**kubectl rollout resume**  
+O comando **`kubectl rollout resume`** faz exatamente o oposto: retoma o rollout pausado.  
+
+O que acontece na prática é:  
+* O Kubernetes processa todas as mudanças pendentes;  
+* Cria um ReplicaSet;  
+* Executa o rollout usando a estratégia configurada (**RollingUpdate** ou **Recreate**).  
+<br>
+
+**kubectl rollout restart**  
+O **`kubectl rollout restart`** é o comando usado para reiniciar todos os Pods de um recurso (normalmente um Deployment) sem alterar a configuração funcional dele.  
+
+Na prática, é um **restart controlado** via Kubernetes.  
+<br>
+
+**kubectl rollout status**  
+O comando **`kubectl rollout status`** mostra o status do rollout (processo de atualização) de recursos que suportam rollout, não só Deployment.  
+
+Após executar um **`kubectl apply`** para aplicar um novo deployment, execute **`kubectl rollout status deployment nginx-deployment`** para verificar o status do rollout atual.  
+
+A parte mais importante é o rollout ser finalizado com **successfully rolled out**  
+<div align="center"><img width="959" height="38" alt="image" src="https://github.com/user-attachments/assets/c45cf74a-220d-4074-821b-ce495c250f97" /></div>
