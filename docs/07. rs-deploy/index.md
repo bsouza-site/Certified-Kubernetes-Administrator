@@ -308,7 +308,7 @@ Para entender a saída desse comando:
 * **MAXPODS**: máximo de Pods que o HPA pode criar em momentos de pico;  
 * **REPLICAS**: número de Pods ativos no momento (atualmente no limite mínimo);  
 
-**Por que o valor está <unknown>?**  
+**Por que o valor está unknown?**  
 O status <unknown> na CPU acontece por dois motivos principais:  
 
 * **Falta do metrics server no cluster**: isso pode acontecer se o Kubernetes não possuir o componente metrics server instalado ou funcionando para coletar o uso de recursos dos Pods (mas no meu caso, já está funcionando);  
@@ -322,5 +322,27 @@ Agora, crie o HPA para o Deployment **mondeploy** para trabalhar com a porcentag
 <br>
 
 ### Utilizando configurações avançadas para o ScaleUp e ScaleDown usando HPA.
+Agora, irei realizar configurações avançadas para o ScaleUp do HPA. Para isso, execute **`kubectl edit hpa mondeploy`** para acessar a configuração do HPA, e dentro de **spec**, inclua as linhas abaixo:  
+<div align="center"><img width="381" height="84" alt="image" src="https://github.com/user-attachments/assets/6725bc65-d650-4e15-b03b-478c72573850" /></div>  
+
+A configuração realizada acima controla como o número de Pods diminui e o campo **stabilizationWindowSeconds** indica que a janela de estabilização será de **30 segundos**. Neste caso, é o tempo que o HPA espera para começar a reduzir Pods.  
 
 ### VPA.
+O VPA (Vertical Pod Autoscaler) é um componente do Kubernetes responsável por ajustar automaticamente a quantidade de CPU e memória (requests e limits) dos containers de um Pod, de acordo com o consumo observado.  
+
+Enquanto o HPA aumenta ou diminui a quantidade de Pods, o VPA ajusta os recursos computacionais de cada Pod.  
+
+O VPA (Vertical Pod Autoscaler) não vem instalado por padrão no Kubernetes. Ele precisa ser instalado separadamente no cluster.  
+
+Diferentemente do HPA, que já faz parte dos componentes nativos do Kubernetes, o VPA é um projeto adicional mantido pela comunidade Kubernetes.  
+
+**Instalação.**  
+Para realizar a instalação do VPA em um cluster Kubernetes, execute os comandos abaixo:  
+
+* **Clone o repositório**: `git clone https://github.com/kubernetes/autoscaler.git`  
+* **Acesse o diretório**: `cd autoscaler/vertical-pod-autoscaler`  
+* **Execute o script de instalação**: `./hack/vpa-up.sh`
+
+Verifique os Pods do VPA e aguarde os Pods ficarem Running:  
+<div align="center"><img width="678" height="50" alt="image" src="https://github.com/user-attachments/assets/0449664f-b913-4b2d-8914-643b1d9caa13" /></div>
+
