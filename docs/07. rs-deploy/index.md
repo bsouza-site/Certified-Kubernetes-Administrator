@@ -94,12 +94,12 @@ Para entender todas as configurações do Deployment:
 * **metadata.labels**: rótulos do Deployment usados para organização e seleção.  
 * **metadata.name**: nome do Deployment. Deve ser único dentro do namespace.  
 * **spec**: especificações de como o Deployment deve se comportar.  
-   * **replicas**: quantidade de réplicas dos Pods.  
+    * **replicas**: quantidade de réplicas dos Pods.  
 * **selector.matchLabels**: este campo deve combinar exatamente com os labels dos Pods. Isso evita que o deployment gerencie pods errados.  
 * **strategy**: define a estratégia de atualização (rolling update, recreate, etc.). Como está vazio, o Kubernetes usa o padrão **rolling update**, isso atualiza os pods aos poucos, sem downtime.  
 * **template**: define o modelo dos Pods que o Deployment cria.  
-   * **metadata**: informações relacionadas aos Pods que serão criados.  
-   * **labels**: os labels que serão aplicados aos Pods. Precisam ser os mesmos do matchLabels.  
+    * **metadata**: informações relacionadas aos Pods que serão criados.  
+    * **labels**: os labels que serão aplicados aos Pods. Precisam ser os mesmos do matchLabels.  
 * **spec.container.image**: imagem que será usada no container.  
 * **spec.container.name**: nome do container.
 
@@ -113,7 +113,7 @@ Para entender melhor a saída desse comando.
 * **nginx-deployment-0-574ff9cf67-**: são os Pods, grifado em amarelo são as hashs de cada Pod.  
 <br>
 
-**Atualizações do projeto.**
+**Atualizações do projeto.**  
 No Deployment anterior, foi utilizado a imagem do nginx **1.14.2**. Agora, esse Deployment será atualizado e existem algumas formas para fazer isso...  
 
 **1.** Abrir o arquivo do Deployment e alterar a imagem no campo image;  
