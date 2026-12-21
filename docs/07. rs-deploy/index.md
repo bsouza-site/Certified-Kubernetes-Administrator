@@ -346,3 +346,57 @@ Para realizar a instalação do VPA em um cluster Kubernetes, execute os comando
 Verifique os Pods do VPA e aguarde os Pods ficarem Running:  
 <div align="center"><img width="678" height="50" alt="image" src="https://github.com/user-attachments/assets/0449664f-b913-4b2d-8914-643b1d9caa13" /></div>
 
+Lembrando que essa instalação foi realizada em dezembro de 2026... se não funcionar, verifique a documentação do autoscaler em **[https://github.com/kubernetes/autoscaler](https://github.com/kubernetes/autoscaler)**  
+
+Verifique a saúde de todos os componentes com os comandos:
+
+* `kubectl get crd | grep verticalpodautoscaler`  
+* `kubectl get deployments -A | grep vpa`  
+* `kubectl get pods -A | grep vpa`  
+<br>
+
+**Componentes do VPA.**  
+Abaixo, devemos entender a funcionalidade de cada componente do VPA.  
+
+* **VPA Admission Controller**: é o responsável por aplicar as recomendações de CPU e memória nos Pods durante sua criação, ajustando os recursos conforme as recomendações do VPA.  
+* **VPA Updater**: monitora os Pods existentes e identifica aqueles que precisam ser atualizados. Quando necessário, remove os Pods para que sejam recriados com os novos recursos recomendados.  
+* **VPA Recommender**: analisa o histórico de utilização de CPU e memória dos containers e calcula recomendações de recursos adequadas para cada Pod.  
+
+**Laboratório de Vertical Pod Autoscaler.**  
+O objetivo deste laboratório é criar um Deployment, configurar o VPA para monitorar o consumo de CPU e memória e visualizar as recomendações de recursos.
+
+**1. Inicie criando o Deployment com o conteúdo abaixo:**  
+<div align="center"><img width="288" height="487" alt="image" src="https://github.com/user-attachments/assets/bc3e5d9b-0102-4dde-aa58-81152f7544d5" /></div>
+
+* **Aplique essa configuração**: `kubectl apply -f deployment.yaml`
+
+**2. Inicie a configuração do VPA com o conteúdo abaixo:**  
+<div align="center"><img width="307" height="207" alt="image" src="https://github.com/user-attachments/assets/28caf786-9fcc-48ef-9049-64b0c874408b" /></div>
+
+* **Aplique essa configuração**: `kubectl apply -f vpa.yaml`  
+
+Verifique se o VPA foi implantado com o comando **`kubectl get vpa`**  
+<div align="center"><img width="439" height="40" alt="image" src="https://github.com/user-attachments/assets/b3a82fc9-d286-44ec-9eb5-e4ad1e7c2a50" /></div>
+
+Para entender a configuração do VPA criado:  
+
+* **apiVersion**: define a versão da API do VPA;  
+* **kind**: define o tipo de recurso, como VerticalPodAutoscaler;  
+* **metadata.name**: nome do VPA;  
+* **spec**: especificações da configuração do VPA;  
+    * **targetRef**: define qual aplicação será monitorada;  
+    * **apiVersion**: define a versão da API do recurso monitorado;  
+    * **kind**: define o tipo de recurso monitorado;  
+    * **name**: define o nome do recurso monitorado;  
+* **updatePolicy**: define como as recomendações serão aplicadas;  
+* **updateMode**: define o modo de atualização dos Pods.  
+
+Em relação ao **updateMode**, atualmente, o VPA possui cinco valores principais para updateMode na documentação oficial do Kubernetes Autoscaler. Cada um determina como as recomendações de CPU e memória serão aplicadas aos Pods.  
+
+* **Off**: apenas calcula recomendações, sem alterar os Pods;  
+* **Initial**: aplica recomendações somente na criação do Pod;  
+* **Recreate**: atualiza os recursos recriando os Pods;  
+* **InPlaceOrRecreate**: tenta atualizar os recursos sem recriar o Pod. Se não conseguir, recria;  
+* **InPlace**: atualiza os recursos sem recriar ou remover o Pod. Se não conseguir, aguarda e tenta novamente.  
+
+Para consultar as recomendações, execute **`kubectl describe vpa nginx-vpa`**  
