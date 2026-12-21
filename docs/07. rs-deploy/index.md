@@ -211,3 +211,76 @@ Após executar um **`kubectl apply`** para aplicar um novo deployment, execute *
 
 A parte mais importante é o rollout ser finalizado com **successfully rolled out**  
 <div align="center"><img width="959" height="38" alt="image" src="https://github.com/user-attachments/assets/c45cf74a-220d-4074-821b-ce495c250f97" /></div>
+<br>
+
+**kubectl annotate**  
+O comando **`kubectl annotate`** é um comando usado para adicionar, alterar ou remover annotations em recursos do Kubernetes.  
+
+* **Para adicionar uma Annotation em um Pod**: `kubectl annotate pods nginx-pod description="Pod Nginx"`  
+
+Essa Annotation pode ser vista utilizando o comando **`kubectl describe pod nginx`**  
+<div align="center"><img width="374" height="19" alt="image" src="https://github.com/user-attachments/assets/acde321c-6495-4369-8d3f-d36c69551ac6" /></div>
+
+* **Para remover uma Annotation, inclua o sinal de - na frente da Annotation**: `kubectl annotate pods nginx description-`  
+* **Para alterar a mensagem do último deployment realizado**: `kubectl annotate deployment/nginx-deployment kubernetes.io/change-cause="terceiro deploy nginx:latest"  
+<br>
+
+**CHANGE-CAUSE**  
+Utilizando o comando **`kubectl rollout history deployment`**, temos o campo **CHANGE-CAUSE**, onde, é possível indicar um motivo (informação) para a mudança.  
+
+No comando abaixo, estou indicando a causa da mudança:  
+
+* `kubectl annotate deployment/nginx-deployment-0 kubernetes.io/change-cause="nginx atualizado 1.21.1"`  
+
+Após isso, o **`kubectl rollout history deployment`** foi atualizado:  
+<div align="center"><img width="318" height="114" alt="image" src="https://github.com/user-attachments/assets/8add063c-3680-4e14-be25-e9e0357c2307" /></div>
+<br>
+
+**Criando o annotations no manifesto YAML.**  
+É possível adicionar esse annotation criado anteriormente direto em um arquivo YAML. Para isso, abra o seu arquivo de deployment, e inclua as grifadas linhas abaixo:
+<div align="center"><img width="385" height="402" alt="image" src="https://github.com/user-attachments/assets/546f3f23-5054-4219-9e6f-8e3254a328a8" /></div>
+
+Agora, vou mudar o campo **annotations**, mudar a **imagem** de container e fazer um novo deploy.
+
+Após realizar as alterações no meu Deployment, segue abaixo o histórico de revisões dos Deployments:
+<div align="center"><img width="331" height="81" alt="image" src="https://github.com/user-attachments/assets/88d4806e-ae20-4cf5-ae81-f35a11a21719" /></div>
+<br>
+
+**Reverter um Deployment.**  
+Para reverter um Deployment, inicie verificando em qual **revision** esse Deployment se encontra: `kubectl describe deployment nginx-deployment | grep revision`  
+<div align="center"><img width="562" height="35" alt="image" src="https://github.com/user-attachments/assets/4b4e098c-7fed-40a6-96ce-15671cc9b7fe" /></div>
+
+Sabendo que estou na revision **2**, execute o **`kubectl rollout history`** para ver as revisions existentes e para decidir para qual revisão voltar.  
+<div align="center"><img width="338" height="77" alt="image" src="https://github.com/user-attachments/assets/0bbb3c63-5a16-471c-bbad-90f66cf64aca" /></div>
+
+Para voltar da revision **2** para a **1**, execute **`kubectl rollout undo deployment nginx-deployment --to-revision=1`**  
+
+Um ponto importante, no processo anterior, foi feito o rollback da versão **2** para a **1**, porém, após isso, essa versão **1** vira a versão **3**, ou seja, uma nova versão.  
+<div align="center"><img width="345" height="78" alt="image" src="https://github.com/user-attachments/assets/07aae9e1-23da-47cf-9404-d329e1f98140" /></div>
+<br>
+
+**Usando o kubectl rollout pause.**  
+O **`kubectl rollout pause`** pode ser usado para deixar um Deployment (o atual), pausado. Para execute **`kubectl rollout pause deployment nginx-deployment`**  
+
+Agora, esse Deployment está pausado. Após isso, todas as modificações realizadas no Deployment não serão aplicadas imediatamente nos Pods.  
+
+Atualize esse Deployment novamente com o comando **`kubectl set image deployment nginx-deployment nginx=nginx:1.21.1`**  
+
+Nesse momento, executando **`kubectl get deployment -o wide`**, o Deployment já foi atualizado para a versão 1.21.1
+<div align="center"><img width="1005" height="39" alt="image" src="https://github.com/user-attachments/assets/74f6cba1-0b92-4427-b17a-55d116db1acd" /></div>
+
+Porém, o **ReplicaSet** ainda se encontra na versão de imagem anterior, pois a atualização da imagem ainda não foi aplicada efetivamente.  
+<div align="center"><img width="678" height="62" alt="image" src="https://github.com/user-attachments/assets/47f16f18-c8c9-47be-a016-92ce1b3bdb4f" /></div>
+
+Para o ReplicaSet aplicar a atualização efetivamente, execute o comando **`kubectl rollout resume deployment nginx-deployment`**  
+
+Após isso, o ReplicaSet foi atualizado com a versão atual da imagem **1.21.1**  
+<div align="center"><img width="788" height="90" alt="image" src="https://github.com/user-attachments/assets/9fcf8d12-d4fd-4e82-93ef-9ec3319500df" /></div>
+
+### Dimensionamento de aplicativos.
+
+### HPA.
+
+### Utilizando configurações avançadas para o ScaleUp e ScaleDown usando HPA.
+
+### VPA.
