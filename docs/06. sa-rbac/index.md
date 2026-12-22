@@ -338,8 +338,23 @@ Para entender as definições de Security Context do arquivo acima:
 * **securityContext**: o segundo securityContext é o SecurityContext do **container**. Define configurações específicas daquele container.  
 * **allowPrivilegeEscalation**: impede que o processo dentro do container aumente seus privilégios em relação aos privilégios que recebeu inicialmente.  
 
+## Admission Controllers.
+O Admission Controller (Controlador de Admissão) é um componente do Kubernetes responsável por validar, modificar ou impedir a criação de recursos no cluster, depois que uma solicitação chega ao API Server e antes de ser persistida no banco de dados do Kubernetes (etcd).  
 
+Existem dois tipos principais de Admission Controllers:  
 
+* **Mutating Admission Controller**: é responsável por modificar os recursos antes de serem armazenados.  
+    * **Ex**: você cria um Pod sem definir o número de réplicas de CPU (requests e limits). Um controlador pode adicionar valores automaticamente.  
 
+* **Validating Admission Controller**: é responsável por validar as configurações e permitir ou rejeitar a solicitação.  
+    * **Ex**: sua empresa determina que nenhum container pode executar como usuário root.  
 
+### Validating e Mutating Admission Controllers.
+Complementando o capítulo anterior, No Kubernetes, Mutating Admission Controllers e Validating Admission Controllers são componentes responsáveis por interceptar e controlar as requisições enviadas à API Server antes que os objetos sejam persistidos no etcd.  
 
+Eles fazem parte do mecanismo de Admission Control do Kubernetes.  
+
+A principal diferença é:  
+
+* **Mutating**: pode modificar a requisição antes de ela ser aceita;  
+* **Validating**: verifica se a requisição atende às regras estabelecidas e decide se ela será aceita ou rejeitada.  
