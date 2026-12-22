@@ -15,6 +15,7 @@ nav = [
   { "06. Namespaces e Multipods" = "05. namespaces/index.md" },
   { "07. Service Account e RBAC Role" = "06. sa-rbac/index.md" },
   { "08. ReplicaSet e Deployment" = "07. rs-deploy/index.md" },
+  { "09. DaemonSet e Labels" = "08. ds/index.md" },
   { "12. Services" = "11. services/index.md" },
   { "13. Gateway API" = "12. gateway-api/index.md" },
   { "17. Helm" = "16. helm/index.md" },
