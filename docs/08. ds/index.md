@@ -75,5 +75,44 @@ No início desse mesmo modelo, existe um Service.
 <div align="center"><img width="183" height="263" alt="image" src="https://github.com/user-attachments/assets/0003558b-4cde-4194-a47e-6f49661a016c" /></div>
 
 Após os três traços, é iniciado a configuração do StatefulSet.  
+<div align="center"><img width="645" height="603" alt="image" src="https://github.com/user-attachments/assets/030ebdb5-0536-43fa-80e5-a4110459c83f" /></div>
 
+* **Aplique a configuração**: `kubectl apply -f statefulset.yaml`  
+* **Para ver os StatefulSets criados com detalhes**: `kubectl get sts -o wide`  
+
+Um ponto de atenção nesse StatefulSet, é que foi criado apenas um PV, e com isso, apenas 1 Pod iniciou... após isso, para o segundo e terceiro Pods fossem iniciados, eu precisei criar o PV **pv-sts-02** e **pv-sts-03**  
+<div align="center"><img width="786" height="64" alt="image" src="https://github.com/user-attachments/assets/1e59712c-a8dc-4fdc-9eac-0b13d5f9dad0" /></div>
+
+Verifique abaixo todas as informações referentes a criação do StatefulSet.
+
+* **apiVersion**: versão da API do Kubernetes usada para criar o recurso;  
+* **kind**: define o tipo de objeto do Kubernetes que será criado;
+* **metadata.name**: nome do recurso StatefulSet no cluster;  
+* **spec.selector.matchLabels**: mapeamento que identifica quais Pods pertencem a este StatefulSet. Deve bater exatamente com as labels do modelo do Pod.  
+* **serviceName**: nome do Headless Service associado, responsável pela identidade de rede individual (DNS) dos Pods;  
+* **replicas**: quantidade desejada de instâncias (Pods) em execução contínua.;  
+* **minReadySeconds**: tempo mínimo em segundos que um Pod recém-criado deve rodar sem falhas para ser considerado pronto;  
+* **template.metadata.labels**: rótulos atribuídos aos Pods gerados para vinculação com o selector;  
+* **spec.terminationGracePeriodSeconds**: tempo limite dado ao Pod para encerrar seus processos de forma segura (graceful shutdown) antes de ser forçado a parar;  
+* **spec.containers.name**: nome do container individual;  
+* **spec.containers.image**: imagem Docker/OCI usada para rodar o container;  
+* **spec.containers.ports.containerPort**: expõe a porta 80 e em ports.name, usa o nome da porta web;  
+* **spec.volumeMounts.name**: mapeia um volume com nome www;  
+* **spec.volumeMounts.mountPath**: local dos arquivos dentro do container;  
+* **volumeClaimTemplates.metadata.name**: nome base do modelo de volume, nesse caso, www;  
+* **volumeClaimTemplates.spec.accessModes**: define o modo de acesso do disco - usando ReadWriteOnce, leitura e escrita por um único nó do cluster por vez;  
+* **volumeClaimTemplates.spec.storageClassName**: classe de armazenamento a ser acionada para provisionar o disco dinamicamente, no meu caso, sc eu já tinha criado anteriormente;
+* **volumeClaimTemplates.spec.resources.requests.storage**: capacidade de armazenamento requisitada para cada Pod (1G por réplica).  
+
+**O que acontece se eu excluir um Pod do StatefulSet?**  
+Ao excluir um Pod gerenciado por um StatefulSet, ocorre o seguinte comportamento:  
+
+* **Recriação automática**: o controlador do StatefulSet percebe que o número de Pods ativos está abaixo da quantidade definida em réplicas e recria o Pod de forma automática para manter o estado desejado;  
+* **Manutenção da identidade (DNS e nome)**: o novo Pod é recriado com exatamente o mesmo nome ordinal e hostname do Pod excluído (por exemplo, se você deletar o **web-1**, o novo Pod se chamará **web-1**);  
+* **Preservação dos dados**: o volume associado ao Pod (PersistentVolume) não é deletado. O novo Pod é automaticamente reconectado ao mesmo disco de 1Gi, garantindo que os dados não sejam perdidos.
+
+## Labels e Selectors.
+**Labels** são pares de chave/valor que são anexados a objetos como Pods. Os labels destinam-se a especificar atributos identificadores de objetos que sejam significativos e relevantes para os usuários, mas que não impliquem semântica direta para o sistema principal. Os labels podem ser usados para organizar e selecionar subconjuntos de objetos. Eles podem ser atribuídos a objetos no momento da criação e posteriormente adicionados e modificados a qualquer momento. Cada objeto pode ter um conjunto de labels de chave/valor definidos. Cada chave deve ser única para um determinado objeto.
+
+Para exemplo, vou criar o Pod abaixo contendo algumas labels:  
 
