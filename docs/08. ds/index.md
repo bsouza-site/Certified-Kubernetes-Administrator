@@ -143,8 +143,9 @@ Todas as definições de objetos no Kubernetes possuem uma seção de metadados 
 
 **Mais comandos do kubectl label.**  
 Abaixo, outras tarefas que podem ser executadas usando o kubectl label.  
+
 * **Para ver todos os nodes e suas labels**: `kubectl get nodes --show-labels`  
-* **Adicionar a label de hostname nos nodes**: `kubectl label nodes HOSTNAME node=HOSTNAME`
+* **Adicionar a label de hostname nos nodes**: `kubectl label nodes HOSTNAME node=HOSTNAME`  
 <br>
 
 ## Node selector.
