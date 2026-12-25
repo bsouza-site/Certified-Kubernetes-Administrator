@@ -1,5 +1,5 @@
-# DaemonSet e Labels.
-# DaemonSet.
+# DaemonSet e Labels.  
+## DaemonSet.  
 O **DaemonSet** é um objeto que garante que todos os nós do cluster executem uma réplica de um Pod, ou seja, ele garante que todos os nós do cluster executem uma cópia de um Pod.  
 
 O DaemonSet é muito útil para executar Pods que precisam ser executados em todos os nós do cluster, como por exemplo, um Pod que faz o monitoramento de logs, ou um Pod que faz o monitoramento de métricas.  
