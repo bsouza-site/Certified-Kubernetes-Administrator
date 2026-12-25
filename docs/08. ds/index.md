@@ -39,6 +39,7 @@ Abaixo, como lembrete, uma explicação de todos os campos:
 
 Após criar esse DaemonSet, um Pod foi criado em cada node do cluster. Mesmo deletando um desses Pods, o DaemonSet cria outro automaticamente.  
 <div align="center"><img width="793" height="56" alt="image" src="https://github.com/user-attachments/assets/b55c4739-ab10-44e6-8321-efb3d0957604" /></div>
+<br>
 
 ## StatefulSets.
 Os StatefulSets são uma funcionalidade do Kubernetes que gerencia o deployment e o scaling de um conjunto de Pods, fornecendo garantias sobre a ordem de deployment e a singularidade desses Pods.  
@@ -59,6 +60,7 @@ Diferente de Deployments, onde os Pods são descartáveis e idênticos.
 
 * **Stateless (sem estado):** uma aplicação Stateless não precisa guardar informações da requisição anterior para atender a próxima requisição.  
 * **Stateful (com estado):** uma aplicação Stateful mantém informações que precisam persistir entre as requisições ou durante a vida do serviço.
+<br>
 
 ### Implantando o primeiro StatefulSet.
 Para implantar um StatefulSet, eu preciso (e já tenho) um StorageClass.  
@@ -110,6 +112,7 @@ Ao excluir um Pod gerenciado por um StatefulSet, ocorre o seguinte comportamento
 * **Recriação automática**: o controlador do StatefulSet percebe que o número de Pods ativos está abaixo da quantidade definida em réplicas e recria o Pod de forma automática para manter o estado desejado;  
 * **Manutenção da identidade (DNS e nome)**: o novo Pod é recriado com exatamente o mesmo nome ordinal e hostname do Pod excluído (por exemplo, se você deletar o **web-1**, o novo Pod se chamará **web-1**);  
 * **Preservação dos dados**: o volume associado ao Pod (PersistentVolume) não é deletado. O novo Pod é automaticamente reconectado ao mesmo disco de 1Gi, garantindo que os dados não sejam perdidos.
+<br>
 
 ## Labels e Selectors.
 **Labels** são pares de chave/valor que são anexados a objetos como Pods. Os labels destinam-se a especificar atributos identificadores de objetos que sejam significativos e relevantes para os usuários, mas que não impliquem semântica direta para o sistema principal. Os labels podem ser usados para organizar e selecionar subconjuntos de objetos. Eles podem ser atribuídos a objetos no momento da criação e posteriormente adicionados e modificados a qualquer momento. Cada objeto pode ter um conjunto de labels de chave/valor definidos. Cada chave deve ser única para um determinado objeto.
