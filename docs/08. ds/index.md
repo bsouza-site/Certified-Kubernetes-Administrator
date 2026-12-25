@@ -181,6 +181,18 @@ Ao aplicar o manifesto acima, o Pod ficará em **Pending**, pois nenhum node com
 
 Após executar **`kubectl uncordon NODE1`** (que é o node que contém a label **storage: ssd**), esse Pod passou a estar em estado **Running**.  
 
+## Variáveis de ambiente.
+As variáveis de ambiente são essenciais para configurar aplicações em um cluster Kubernetes. Elas permitem configurações dinâmicas sem alterar o código da aplicação, facilitando a implantação e o escalonamento. No Kubernetes, as variáveis de ambiente podem ser definidas de diversas maneiras, seja em arquivos YAML ou por meio de comandos.  
+
+Ao criar um Pod, você pode definir variáveis de ambiente para os contêineres que serão executados dentro dele. Para definir variáveis de ambiente, inclua o campo **env** ou **envFrom** no arquivo de configuração.  
+
+Os campos **env** e **envFrom** têm efeitos diferentes:  
+
+* **env**: permite definir variáveis de ambiente para um contêiner, especificando um valor diretamente para cada variável que você nomear.  
+* **envFrom**: permite definir variáveis de ambiente para um contêiner referenciando um ConfigMap ou um Secret. Ao usar **envFrom**, todos os pares chave-valor no ConfigMap ou Secret referenciado são definidos como variáveis de ambiente para o contêiner. Você também pode especificar uma string de prefixo comum.  
+
+Como laboratório, iremos criar um Pod para MySQL usando variáveis, para isso, crie o arquivo **ms-pod.yaml** com o conteúdo abaixo:
+
 
 
 
