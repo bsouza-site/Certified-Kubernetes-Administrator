@@ -135,7 +135,7 @@ O comando **`kubectl label`** é usado para visualizar, adicionar, alterar ou re
 * **Para ver as labels de todos os nodes**: `kubectl label nodes --all --list`  
 * **Para adicionar uma label em um Pod**: `kubectl label pods label-demo CKA=v1`  
 * **Para alterar a label de um recurso, é necessário usar --overwrite**: `kubectl label pods label-demo CKA=v2.0 --overwrite`  
-* **Para remover uma label de um recurso, inclua o sinal negativo (-)**: `kubectl label pods label-demo CKA**-**`  
+* **Para remover uma label de um recurso, inclua o sinal negativo (-)**: `kubectl label pods label-demo CKA-`  
 
 As labels (rótulos) são pares de chave/valor universalmente suportados no Kubernetes. Isso significa que elas podem ser aplicadas em absolutamente qualquer recurso ou objeto da API do Kubernetes.  
 
@@ -167,9 +167,10 @@ Abaixo, um exemplo usando a label **kubernetes.io/hostname**
 <div align="center"><img width="338" height="289" alt="image" src="https://github.com/user-attachments/assets/2f017ec0-e8a6-4092-8947-55960f3a6cc8" /></div>
 
 Abaixo, outra forma de exemplo:  
+
 * **Adicione as labels no nodes conforme exemplo**:  
-     * `kubectl label nodes **NODE1** disk=ssd`  
-     * `kubectl label nodes **NODE2** disk=hd`  
+     * `kubectl label nodes NODE1 storage=ssd`  
+     * `kubectl label nodes NODE2 disk=hd`  
 
 * **Coloque um node como cordon**: `kubectl cordon NODE1`  
 * **Crie um manifesto de Pod, e adicione a label conforme abaixo**:  
