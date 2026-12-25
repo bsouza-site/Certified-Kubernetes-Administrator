@@ -118,4 +118,69 @@ Ao excluir um Pod gerenciado por um StatefulSet, ocorre o seguinte comportamento
 **Labels** são pares de chave/valor que são anexados a objetos como Pods. Os labels destinam-se a especificar atributos identificadores de objetos que sejam significativos e relevantes para os usuários, mas que não impliquem semântica direta para o sistema principal. Os labels podem ser usados para organizar e selecionar subconjuntos de objetos. Eles podem ser atribuídos a objetos no momento da criação e posteriormente adicionados e modificados a qualquer momento. Cada objeto pode ter um conjunto de labels de chave/valor definidos. Cada chave deve ser única para um determinado objeto.
 
 Para exemplo, vou criar o Pod abaixo contendo algumas labels:  
+<div align="center"><img width="228" height="247" alt="image" src="https://github.com/user-attachments/assets/9a4848cd-6a1d-43e1-ae75-d792684b94de" /></div>
+
+Esse mesmo Pod pode ser criado com o comando **`kubectl run label-demo --image=nginx:1.14.2 --port=80 -l app=nginx,ambiente=produção`**  
+
+No Kubernetes, **selector** é um mecanismo usado para encontrar recursos que possuem determinados labels.  
+
+* **Para encontrar o Pod criado na imagem acima, use o comando:** `kubectl get pods --selector ambiente=produção`  
+* **Também pode ser utilizado o comando:** `kubectl get pods -l ambiente=produção`
+
+**kubectl label.**  
+O comando **`kubectl label`** é usado para visualizar, adicionar, alterar ou remover labels de recursos no Kubernetes via linha de comando, sem precisar editar o YAML manualmente.  
+
+* **Para ver a label do Pod criado**: `kubectl label pods label-demo --list`  
+* **Para ver as labels de todos os Pods**: `kubectl label pods --all --list`  
+* **Para ver as labels de todos os nodes**: `kubectl label nodes --all --list`  
+* **Para adicionar uma label em um Pod**: `kubectl label pods label-demo CKA=v1`  
+* **Para alterar a label de um recurso, é necessário usar --overwrite**: `kubectl label pods label-demo CKA=v2.0 --overwrite`  
+* **Para remover uma label de um recurso, inclua o sinal negativo (-)**: `kubectl label pods label-demo CKA**-**`  
+
+As labels (rótulos) são pares de chave/valor universalmente suportados no Kubernetes. Isso significa que elas podem ser aplicadas em absolutamente qualquer recurso ou objeto da API do Kubernetes.  
+
+Todas as definições de objetos no Kubernetes possuem uma seção de metadados (**metadata.labels**), o que permite rotular qualquer elemento dentro do cluster.  
+
+**Mais comandos do kubectl label.**  
+Abaixo, outras tarefas que podem ser executadas usando o kubectl label.  
+* **Para ver todos os nodes e suas labels**: `kubectl get nodes --show-labels`  
+* **Adicionar a label de hostname nos nodes**: `kubectl label nodes HOSTNAME node=HOSTNAME`
+<br>
+
+## Node selector.
+O Node Selector (nodeSelector) é a forma mais simples e direta de agendar (schedule) um Pod em um nó específico dentro de um cluster Kubernetes.  
+
+Em termos simples: é como se você colocasse uma etiqueta num servidor do seu cluster e dissesse ao Kubernetes: "_só rode este Pod se o nó tiver essa mesma etiqueta_".  
+
+Para trabalhar com Node Selector, devemos configurar o manifesto de Pod conforme exemplo abaixo:  
+<div align="center"><img width="262" height="292" alt="image" src="https://github.com/user-attachments/assets/4218563a-abcc-496f-b2e3-3cdefb1b042c" /></div>
+
+A configuração realizada é o **nodeSelector**, e o campo **node: HOSTNAME** é a label que foi criada nos nodes, podendo ser qualquer outra label existente. Se você adicionar uma label que não existe nos nodes, o Pod irá ficar com status Pending.  
+
+Algumas labels já são fornecidas por padrão pelo Kubernetes, como as labels abaixo:  
+
+* kubernetes.io/hostname=  
+* kubernetes.io/os=linux  
+* kubernetes.io/arch=amd64  
+
+Abaixo, um exemplo usando a label **kubernetes.io/hostname**  
+<div align="center"><img width="338" height="289" alt="image" src="https://github.com/user-attachments/assets/2f017ec0-e8a6-4092-8947-55960f3a6cc8" /></div>
+
+Abaixo, outra forma de exemplo:  
+* **Adicione as labels no nodes conforme exemplo**:  
+     * `kubectl label nodes **NODE1** disk=ssd`  
+     * `kubectl label nodes **NODE2** disk=hd`  
+
+* **Coloque um node como cordon**: `kubectl cordon NODE1`  
+* **Crie um manifesto de Pod, e adicione a label conforme abaixo**:  
+<div align="center"><img width="255" height="294" alt="image" src="https://github.com/user-attachments/assets/3c2d9904-ca74-45f2-b654-6f3b88993575" /></div>
+
+Ao aplicar o manifesto acima, o Pod ficará em **Pending**, pois nenhum node com a label **storage: ssd** está disponível para implantação de Pod.  
+
+Após executar **`kubectl uncordon NODE1`** (que é o node que contém a label **storage: ssd**), esse Pod passou a estar em estado **Running**.  
+
+
+
+
+
 
