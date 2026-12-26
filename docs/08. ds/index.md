@@ -192,6 +192,67 @@ Os campos **env** e **envFrom** têm efeitos diferentes:
 * **envFrom**: permite definir variáveis de ambiente para um contêiner referenciando um ConfigMap ou um Secret. Ao usar **envFrom**, todos os pares chave-valor no ConfigMap ou Secret referenciado são definidos como variáveis de ambiente para o contêiner. Você também pode especificar uma string de prefixo comum.  
 
 Como laboratório, iremos criar um Pod para MySQL usando variáveis, para isso, crie o arquivo **ms-pod.yaml** com o conteúdo abaixo:
+<div align="center"><img width="312" height="442" alt="image" src="https://github.com/user-attachments/assets/3edfaa7d-1205-4c5a-8e7f-a3f01da747e7" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f ms-pod.yaml`  
+* **Para ver se as variáveis foram criadas**: `kubectl exec -it mysql -- env`  
+
+Abaixo, as variáveis de ambiente criadas:  
+<div align="center"><img width="598" height="193" alt="image" src="https://github.com/user-attachments/assets/5af58536-938e-4a95-8760-7c6dc03cb3b1" /></div>
+
+Apenas como laboratório, é possível acessar esse Pod e visualizar as informações:  
+
+* **Acesse o container**: `kubectl exec -it mysql -- /bin/bash`  
+* **Acesse o MySQL**: `mysql -u root -p`  
+* **Verifique se a database foi criada**: `show databases;`
+
+## Node Affinity.
+No Kubernetes, Node Affinity é uma regra utilizada para controlar em quais Nodes um Pod pode ou deve ser executado. Ela permite definir condições baseadas nas Labels dos Nodes.  
+
+É possível utilizar operadores positivos, como **In** e **Exists**, ou negativos, como **NotIn** e **DoesNotExist**, para definir quais nodes atendem aos critérios de agendamento.  
+
+Dessa forma, podemos dizer ao Kubernetes: "_não quero que este Pod seja executado em Nodes que possuam determinadas características_".  
+
+Em um manifesto de Pod, adicione as linhas de Affinity conforme exemplo abaixo:  
+<div align="center"><img width="490" height="365" alt="image" src="https://github.com/user-attachments/assets/14818ac0-b354-42f9-922c-79cf46428fc7" /></div>
+
+Com a configuração de nodeAffinity realizada acima, o Pod será aplicado em qualquer node menos nos nodes que tiveram a label **storage: ssd** devido o operador **NotIn**  
+
+No meu ambiente, eu só tenho os nodes com os labels **storage: ssd** e **storage: hd**. Agora, irei colocar em cordon o node contendo **storage: hd**, para ficar apenas o Node com **storage: ssd** disponível.  
+
+* **Aplique essa configuração**: `kubectl apply -f pod-antiaffinity.yaml`  
+
+Após esses passos, o Pod ficou com estado **Pending**, pois apenas o Node com label **storage: ssd** estava disponível e eu usei o operador **NotIn** para NÃO INCLUIR Pods nesses Nodes.  
+
+Após executar o **`kubectl uncordon`**, o Pod foi implantando com sucesso pois o Node com a label **storage: hd** voltou a estar disponível. Para entender as configurações do NodeAffinity, veja as informações abaixo:  
+
+* **affinity**: define regras estritas sobre em quais nós (nodes) o Pod pode ser agendado no cluster Kubernetes.  
+* **nodeAffinity**: especifica que as regras de afinidade ou anti-afinidade serão aplicadas aos nós do cluster.  
+* **requiredDuringSchedulingIgnoredDuringExecution**: define uma exigência obrigatória para o agendamento. O Pod só será alocado se o nó atender à condição descrita. O trecho "IgnoredDuringExecution" indica que, se os rótulos do nó mudarem enquanto o Pod já estiver em execução, ele não será expulso.  
+* **nodeSelectorTerms** e **matchExpressions**: estabelecem a expressão lógica que avaliará os rótulos (labels) dos nós disponíveis.  
+
+    * **key**: usando **storage**, a regra avaliará a chave de rótulo chamado “storage”.
+    * **operator**: usando **NotIn**, é aplicado uma regra de exclusão. O valor do rótulo no nó não pode estar na lista de valores fornecida abaixo.  
+    * **values**: o valor especificado na lista de exclusão, nesse caso, “ssd”.
+
+**Tipos de Node Affinity disponíveis.**  
+No exemplo acima foi utilizado o requiredDuringScheduling... mas existente outros tipos, abaixo, uma revisão:  
+
+* **requiredDuringSchedulingIgnoredDuringExecution**:   
+
+    * define uma condição obrigatória para que o Pod seja agendado;  
+    * se nenhum node atender aos critérios definidos, o Pod ficará em estado Pending;  
+    * Se, posteriormente, as características do Node mudarem e ele deixar de atender à regra, o Pod continuará executando nele.  
+
+* **preferredDuringSchedulingIgnoredDuringExecution**:  
+
+    * define uma condição de preferência, mas não obrigatória;  
+    * o Kubernetes tentará agendar o Pod em um Node que atenda ao critério;  
+    * caso nenhum node atenda à preferência, o Kubernetes poderá executar o Pod em outro node disponível.  
+
+
+
+
 
 
 
