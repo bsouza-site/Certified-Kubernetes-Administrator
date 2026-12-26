@@ -250,12 +250,27 @@ No exemplo acima foi utilizado o requiredDuringScheduling... mas existente outro
     * o Kubernetes tentará agendar o Pod em um Node que atenda ao critério;  
     * caso nenhum node atenda à preferência, o Kubernetes poderá executar o Pod em outro node disponível.  
 
+## Pod Affinity.
+Pod Affinity é uma regra do Kubernetes que permite dizer: “_Quero que este Pod seja executado próximo de determinados outros Pods_”.  
 
+A diferença principal para Node Affinity é o que você está usando como referência.  
 
+* **Node Affinity**: olha para os labels dos Nodes;  
+* **Pod Affinity**: olha para os labels de outros Pods.  
 
+Como exemplo, crie o arquivo **pod-affinity.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="495" height="386" alt="image" src="https://github.com/user-attachments/assets/096f1fce-6a04-4783-907d-f702fd8dc028" /></div>
 
+No exemplo acima, a label que deve fazer afinidade é **run: nginx-2**. O campo **topologyKey** define onde a regra se aplica, nesse caso, **kubernetes.io/hostname** indica que vai usar o mesmo node.  
 
+Observe também que para Pod Affinity foi utilizado o campo **labelSelector**, diferentemente do Node Affinity que utilizou o **NodeSelectorTerms**.  
 
+Em um Pod Affinity, o campo **labelSelector** indica quais Pods já existentes no cluster (em execução ou elegíveis) o scheduler deve usar como referência para decidir onde agendar o novo Pod.  
 
+Com a configuração do Pod Affinity, o novo Pod ficou no mesmo node do Pod indicado na configuração de afinidade , e o IP do Pod também ficou bem próximo...  
+<div align="center"><img width="1033" height="41" alt="image" src="https://github.com/user-attachments/assets/45b4f099-94b9-41b7-96a8-488a676fef77" /></div>
 
+## Multiple Schedulers.
+O Kubernetes vem com um agendador padrão, o **[kube-scheduler](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-scheduler/)**. Se o agendador padrão não atender às suas necessidades, você pode implementar o seu próprio. Além disso, você pode até executar vários agendadores simultaneamente, juntamente com o agendador padrão, e instruir o Kubernetes sobre qual agendador usar para cada um dos seus pods.  
 
+Veja, na documentação do Kubernetes, como **[configurar vários schedulers](https://kubernetes.io/docs/tasks/extend-kubernetes/configure-multiple-schedulers/).**  
