@@ -31,5 +31,16 @@ O **configMapKeyRef** no Kubernetes é um bloco de configuração utilizado nos 
 Isso permite que você desvincule seus dados de configuração não confidenciais das imagens de contêiner e dos arquivos de implantação do aplicativo.  
 
 Referente ao último manifesto de MySQL, altere o arquivo **ms-pod.yaml** conforme exemplo abaixo:  
+<div align="center"><img width="340" height="578" alt="image" src="https://github.com/user-attachments/assets/22b6a40d-c963-4422-b829-82d08ddf4c6b" /></div>
+
+* **Aplique a configuração do Pod**: `kubectl apply -f ms-pod.yaml`  
+
+Para entender as configurações de **configMapKeyRef** abaixo:  
+
+* **name**: nome da variável de ambiente que estará disponível dentro do container;  
+* **valueFrom**: indica que o valor não é um texto fixo no arquivo, mas sim puxado de uma fonte externa;  
+* **configMapKeyRef**: especifica que o valor será buscado em um ConfigMap;  
+   * **name: mysql-config**: nome do recurso ConfigMap existente no cluster;  
+   * **key**: a chave específica dentro desse ConfigMap cujo valor será atribuído à variável.  
 
 
