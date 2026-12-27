@@ -100,7 +100,7 @@ Abaixo, uma tabela com os tipos de secrets e os principais casos de uso:
 Veja a documentação completa na página do Kubernetes na seção **[Secrets](https://kubernetes.io/pt-br/docs/concepts/configuration/secret/)**.  
 <br>
 
-**base64.**
+**base64.**  
 Base64 é um método de codificação que converte dados binários (como imagens, áudios ou documentos) em uma string de texto ASCII composta por 64 caracteres seguros (A-Z, a-z, 0-9, +, / e = para preenchimento). Ele é usado para transmitir dados binários com segurança em sistemas que suportam apenas texto, como e-mails (MIME) e arquivos JSON/HTML, sem corrupção.  
 
 Para codificar um texto no Linux, use o comando **base64**, como no exemplo abaixo:  
