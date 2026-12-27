@@ -40,7 +40,7 @@ Para entender as configurações de **configMapKeyRef** abaixo:
 * **name**: nome da variável de ambiente que estará disponível dentro do container;  
 * **valueFrom**: indica que o valor não é um texto fixo no arquivo, mas sim puxado de uma fonte externa;  
 * **configMapKeyRef**: especifica que o valor será buscado em um ConfigMap;  
-   * **name: mysql-config**: nome do recurso ConfigMap existente no cluster;  
-   * **key**: a chave específica dentro desse ConfigMap cujo valor será atribuído à variável.  
+    * **name: mysql-config**: nome do recurso ConfigMap existente no cluster;  
+    * **key**: a chave específica dentro desse ConfigMap cujo valor será atribuído à variável.  
 
 
