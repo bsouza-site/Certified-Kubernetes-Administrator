@@ -24,6 +24,7 @@ Agora, crie o arquivo de ConfigMap **ms-cm.yaml** com o conteúdo abaixo:
 * **Aplique a configuração do Pod**: `kubectl apply -f ms-pod.yaml`  
 * **Para ver todos os ConfigMaps criados**: `kubectl get cm -A`  
 * **Verifique se essas variáveis foram criadas**: `kubectl exec -it mysql -- env`  
+<br>
 
 **Usando o configMapKeyRef**  
 O **configMapKeyRef** no Kubernetes é um bloco de configuração utilizado nos manifestos YAML para extrair o valor de uma chave específica de um ConfigMap e injetá-lo como uma variável de ambiente dentro de um contêiner.  
