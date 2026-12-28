@@ -118,7 +118,7 @@ O objetivo principal é evitar que a falha de um único servidor interrompa o fu
 
     * O serviço etcd é executado em nós externos; portanto, isso exige o dobro do número de nós;  
 
-**Requerimentos para uma configuração de HA.**  
+**Requisitos para uma configuração de HA.**  
 
 * Em um cluster Kubernetes de alta disponibilidade (HA), é necessário um balanceador de carga para distribuir a carga de trabalho entre os nós do cluster;  
 * O balanceador de carga pode ser fornecido externamente por meio de software de código aberto ou de um dispositivo (appliance) de balanceamento de carga;  
