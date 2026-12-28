@@ -156,8 +156,35 @@ A configuração acima é uma configuração padrão de Pod, apenas destacando o
     * **name**: o nome exato da Secret no Kubernetes onde estão gravados os dados sensíveis, nesse caso, **mysql-secret**.  
 
 **Novamente, para ver as variáveis criadas**: `kubectl exec -it mysql-3 -- env`  
+<br>
 
+### secretName, secretRef e secretRefKey.
+Em relação a Secrets, eu usei como exemplo apenas o **secretRef**, porém, existem outras duas propriedades que podem ser usadas. Veja na tabela abaixo:  
+<div align="center"><img width="636" height="240" alt="image" src="https://github.com/user-attachments/assets/e4230b24-413f-4195-8d30-2421ee63e04a" /></div>
+<br>
 
+### Usando o tipo de Secret docker-registry.
+No Kubernetes, o secret docker-registry (do tipo kubernetes.io/dockerconfigjson) armazena credenciais de autenticação para o cluster baixar (pull) imagens de contêineres de um registro privado. Ele guarda dados como o endereço do registro, usuário, senha ou token em um formato compatível com o arquivo de configuração do Docker (.docker/config.json).  
 
+Como exemplo, vou iniciar um Deployment com uma imagem do meu registry privado do Docker hub.  
 
+* **Crie um manifesto de Deployment**: `kubectl create deployment web --image=brunosalessouza/web:latest --replicas=5 --dry-run=client -o yaml > deploy.yaml`  
+* **Aplique o Deployment**: `kubectl apply -f deploy.yaml`  
 
+Como era de se esperar, os Pods ficaram com o erro **ImagePullBackOff**  
+<div align="center"><img width="565" height="111" alt="image" src="https://github.com/user-attachments/assets/c0d90e19-4c61-47b3-b845-0a61fd9f000c" /></div>
+
+* **Crie o Secret docker-registry**: `kubectl create secret docker-registry dockerhub-secret --docker-server=https://index.docker.io/v1/ --docker-username=SEU-USERNAME --docker-password=SEU-TOKEN --docker-email=SEU-EMAIL -n default`  
+
+**Obs:** o endereço em **--docker-server** é o endereço recomendado pela documentação oficial do Kubernetes para autenticação no Docker Hub.  
+**Obs:** em **--docker-password**, é necessário gerar um token. Para isso, vá na sua conta no Docker hub, clique em **Account Settings**, clique em **Personal Access Tokens** e clique em **Generate new token**.  
+
+Agora, abra novamente o arquivo **deploy.yaml**, e adicione o campo **imagePullSecrets**, conforme exemplo abaixo do manifesto completo.  
+<div align="center"><img width="361" height="435" alt="image" src="https://github.com/user-attachments/assets/1faf5f99-bba6-4e8c-b410-a42703b73538" /></div>
+
+* **Aplique novamente o Deployment**: `kubectl apply -f deploy.yaml`  
+
+Grifado, **brunosalessouza/web:latest**, é a imagem do meu repositório privado e em **imagePullSecrets**, está o Secret criado com as credenciais do Docker hub.  
+
+Após esses passos, o Deployment foi implantado e todos os Pods estão Running utilizando a minha imagem.  
+<div align="center"><img width="514" height="119" alt="image" src="https://github.com/user-attachments/assets/4e418594-c09b-4406-bf02-00f4913454f5" /></div>
