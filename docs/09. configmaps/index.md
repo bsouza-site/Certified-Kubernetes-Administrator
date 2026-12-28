@@ -95,7 +95,7 @@ Ao criar um Secret, você pode especificar o seu tipo utilizando o campo **type*
 O Kubernetes oferece vários tipos embutidos de Secret para casos de uso comuns. Estes tipos variam em termos de validações efetuadas e limitações que o Kubernetes impõe neles.  
 
 Abaixo, uma tabela com os tipos de secrets e os principais casos de uso:  
-<div align="center"><img width="570" height="185" alt="image" src="https://github.com/user-attachments/assets/1d1f5481-a9f8-4137-84bc-a5ea191991dd" /></div>
+<div align="center"><img width="570" height="183" alt="image" src="https://github.com/user-attachments/assets/28d159e0-cf4e-4896-ae87-2cfc85ba4680" /></div>
 
 Veja a documentação completa na página do Kubernetes na seção **[Secrets](https://kubernetes.io/pt-br/docs/concepts/configuration/secret/)**.  
 <br>
@@ -104,4 +104,60 @@ Veja a documentação completa na página do Kubernetes na seção **[Secrets](h
 Base64 é um método de codificação que converte dados binários (como imagens, áudios ou documentos) em uma string de texto ASCII composta por 64 caracteres seguros (A-Z, a-z, 0-9, +, / e = para preenchimento). Ele é usado para transmitir dados binários com segurança em sistemas que suportam apenas texto, como e-mails (MIME) e arquivos JSON/HTML, sem corrupção.  
 
 Para codificar um texto no Linux, use o comando **base64**, como no exemplo abaixo:  
-<div align="center"><img width="312" height="37" alt="image" src="https://github.com/user-attachments/assets/b44def23-e997-45ce-80e8-5809f4fa53be" /></div>
+<div align="center"><img width="311" height="37" alt="image" src="https://github.com/user-attachments/assets/e7970bd7-eff7-4180-8dac-6e676871180f" /></div>
+<br>
+
+**Criando um Secret do tipo Opaque.**  
+Para criar um secret do tipo Opaque, inicie simulando um usuário e senha codificados com base64:  
+
+* `echo -n "MySecret" | base64`  
+* `echo -n "brsouza" | base64`  
+
+Agora, crie o arquivo **secret.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="248" height="157" alt="image" src="https://github.com/user-attachments/assets/b66d3b29-20af-4a18-9ab5-4e5cda6f5999" /></div>
+
+* **Para aplicar essa configuração, execute**: `kubectl apply -f secret.yaml`  
+* **Para ver os secrets criados, execute**: `kubectl get secrets`  
+* **Para ver detalhes do secrets, execute**: `kubectl describe secrets`  
+
+Abaixo, a explicação dos parâmetros:  
+
+* **apiVersion**: define a versão da API do Kubernetes utilizado;  
+* **kind**: diz ao Kubernetes que este objeto é um **Secret**;  
+* **metadata.name**: informações relacionadas ao Secret, nesse caso, o **name**;  
+* **type**: tipo do Secret, nesse caso, **Opaque**;  
+* **data**: dados que serão armazenados no Secret;
+    * **username**: resultado do comando `echo -n "MySecret" | base64`  
+    * **password**: resultado do comando `echo -n "brsouza" | base64`  
+
+**É possível criar o mesmo Secret do exemplo acima, via linha de comando, para isso, execute:** `kubectl create secret generic user-secret --from-literal=username=TXlTZWNyZXQ= --from-literal=password=YnJzb3V6YQ==`  
+<br>
+
+**Criando o Secret para o Pod do MySQL.**  
+Para criar o Secret para o Pod do MySQL, primeiro, convertar os dados em base64 (não precisa executar os comentários).  
+
+* `echo -n "LinuxForce01" | base64` **# MYSQL_ROOT_PASSWORD**  
+* `echo -n "myuser" | base64` **# MYSQL_USER**  
+* `echo -n "mydatabase" | base64` **# MYSQL_DATABASE**  
+* `echo -n "LinuxKub01" | base64` **# MYSQL_PASSWORD**  
+<div align="center"><img width="363" height="196" alt="image" src="https://github.com/user-attachments/assets/8f8c2b24-cadc-455d-a924-0bcb61c24d3d" /></div>
+
+* **Aplique essa configuração**: `kubectl apply -f secret.yaml`  
+<br>
+
+**Criando um Pod para usar esse Secret.**  
+Agora, crie o arquivo **mysql-pod.yaml** com o conteúdo abaixo para criarmos um Pod para usar esse Secret:  
+<div align="center"><img width="272" height="254" alt="image" src="https://github.com/user-attachments/assets/fe581867-00bc-4f2b-9c1f-0638a75e5927" /></div>
+
+A configuração acima é uma configuração padrão de Pod, apenas destacando os campos do Secret, conforme explicação abaixo:  
+
+* **envFrom**: instrução usada para carregar todas as chaves/valores de um recurso externo como variáveis de ambiente no container;  
+    * **secretRef**: indica que a origem dos dados é um recurso do tipo **Secret**;  
+    * **name**: o nome exato da Secret no Kubernetes onde estão gravados os dados sensíveis, nesse caso, **mysql-secret**.  
+
+**Novamente, para ver as variáveis criadas**: `kubectl exec -it mysql-3 -- env`  
+
+
+
+
+
