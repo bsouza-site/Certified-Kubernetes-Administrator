@@ -17,6 +17,7 @@ nav = [
   { "08. ReplicaSet e Deployment" = "07. rs-deploy/index.md" },
   { "09. DaemonSet e Labels" = "08. ds/index.md" },
   { "10. ConfigMap e Secrets" = "09. configmaps/index.md" },
+  { "11. Limits e LimitsRange" = "10. limits/index.md" },
   { "12. Services" = "11. services/index.md" },
   { "13. Gateway API" = "12. gateway-api/index.md" },
   { "17. Helm" = "16. helm/index.md" },
