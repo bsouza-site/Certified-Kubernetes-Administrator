@@ -55,7 +55,7 @@ Como laboratório, configure o manifesto do Pod e altere o **limits** de **CPU**
 <div align="center"><img width="847" height="46" alt="image" src="https://github.com/user-attachments/assets/7f40cd84-b086-4584-874d-ee6bc30ca721" /></div>
 
 Faça o mesmo teste, porém, alterando o **memory** de **limits** para **520Mi** (que ultrapassa o limite). Abaixo, a informação apresentada.  
-<div align="center"><img width="1021" height="43" alt="image" src="https://github.com/user-attachments/assets/01791310-4805-434b-beab-25e7987d30fe" /></div>
+<div align="center"><img width="1023" height="40" alt="image" src="https://github.com/user-attachments/assets/5735f0a2-6c83-41d5-b9e3-5fe4efc6f8bc" /></div>
 <br>
 
 ## Resource Quotas.
