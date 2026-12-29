@@ -24,10 +24,10 @@ Para entender a configuração de LimitRange.
 * **metadata.name**: nome da nossa LimitRange.  
 * **metadata.namespace**: namespace que a nossa LimitRange será criada. Como esqueci de especificar a namespace, será criada na namespace default.  
 * **spec.limits.type**: especifica que as regras serão para Container e serão aplicados individualmente a cada container criado dentro dos Pods dos namespaces.  
-   * **default**: define o limite máximo de CPU e memória que um container pode consumir se a definição do Pod não especificar um limite explicito.  
-   * **defaultRequest**: define a requisição inicial garantida para o container se a definição do Pod não especificar um valor de requisição.  
-   * **min**: impede a criação de qualquer container que tente solicitar ou limitar recursos abaixo destes valores.  
-   * **max**: impede a criação de qualquer container que tente solicitar ou limitar recursos acima destes valores.
+    * **default**: define o limite máximo de CPU e memória que um container pode consumir se a definição do Pod não especificar um limite explicito.  
+    * **defaultRequest**: define a requisição inicial garantida para o container se a definição do Pod não especificar um valor de requisição.  
+    * **min**: impede a criação de qualquer container que tente solicitar ou limitar recursos abaixo destes valores.  
+    * **max**: impede a criação de qualquer container que tente solicitar ou limitar recursos acima destes valores.
 
 **Efeitos práticos no cluster.**  
 
@@ -42,12 +42,12 @@ Após aplicar, a configuração foi criada com sucesso pois o pod foi configurad
 Para entender a configuração de **limits** e **requests**:  
 
 * **limits**: representa o limite máximo absoluto de recursos que o container pode consumir durante a execução.  
-   * **memory**: o container pode usar até 128 Mebibytes de RAM. Se ultrapassar esse limite, o sistema operacional encerrará o container por falta de memória (erro conhecido como OOMKilled - Out Of Memory Killed).  
-   * **cpu**: o container não poderá ultrapassar 0,25 de CPU (250 millicores / 25% de um núcleo). Se tentar usar mais, a CPU sofrerá throttling (estrangulamento/desaceleração).  
+    * **memory**: o container pode usar até 128 Mebibytes de RAM. Se ultrapassar esse limite, o sistema operacional encerrará o container por falta de memória (erro conhecido como OOMKilled - Out Of Memory Killed).  
+    * **cpu**: o container não poderá ultrapassar 0,25 de CPU (250 millicores / 25% de um núcleo). Se tentar usar mais, a CPU sofrerá throttling (estrangulamento/desaceleração).  
 
 * **requests**: representa a quantidade mínima de recursos garantida para o container. O kube-scheduler usa esses valores para decidir em qual nó do cluster o Pod pode ser alocado.  
-   * **memory**: o container reserva 64 Mebibytes de memória RAM exclusiva.  
-   * **cpu**: o container reserva 0,1 de CPU (equivalente a 100 millicores ou 10% de um núcleo de processador).  
+    * **memory**: o container reserva 64 Mebibytes de memória RAM exclusiva.  
+    * **cpu**: o container reserva 0,1 de CPU (equivalente a 100 millicores ou 10% de um núcleo de processador).  
 
 **Efeito**: o Pod só será agendado em um nó que tenha pelo menos 0,1 CPU e 64MiB de RAM livres.  
 
