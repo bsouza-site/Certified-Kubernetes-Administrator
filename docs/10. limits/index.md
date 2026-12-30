@@ -32,6 +32,7 @@ Para entender a configuração de LimitRange.
 **Efeitos práticos no cluster.**  
 
 **1. Containers sem limites definidos**: se um desenvolvedor subir um Pod sem declarar requests ou limits, ele automaticamente receberá 128Mi e 0.25 CPU de requisição e 256Mi e 0.5 CPU de limit.  
+
 **2. Containers fora das margens**: se um desenvolvedor tentar criar um container pedindo 1Gi de memória ou 2 CPUs (acima do max), o Kubernetes rejeitará a criação do Pod com um erro de validação. O mesmo acontece se tentar definir valores abaixo do min (como 32Mi de RAM).  
 
 Agora, para testar a configuração do LimitRange, iremos criar um Pod que irá trabalhar dentro desses limits com o conteúdo abaixo:  
