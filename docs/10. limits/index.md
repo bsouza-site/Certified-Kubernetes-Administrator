@@ -172,3 +172,109 @@ As principais características dos CronJobs são:
 * **Agendamento cron**: os cronJobs usam uma expressão cron para agendar quando as tarefas devem ser executadas.  
 * **Execução recorrente**: os CronJobs criam Jobs de maneira recorrente com base no agendamento definido.  
 * **Histórico de execução**: os Jobs criados pelos CronJobs podem ser monitorados para verificar se a execução foi bem-sucedida.  
+
+Para iniciar a criação do primeiro Cronjob, crie o arquivo **cronjob.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="320" height="403" alt="image" src="https://github.com/user-attachments/assets/efb828c7-38c2-4dcb-ba38-92bf0919a54b" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f cronjob.yaml`  
+* **Para ver os CronJobs existentes**: `kubectl get cronjobs`
+
+Esse mesmo Cronjob pode ser criado com o comando **`kubectl create cronjob-1 cronjob --image=busybox --schedule='*/1 * * * *' -- /bin/sh -c date`**
+
+Abaixo, o Cronjob criado. Para cada execução, é criado um novo Pod, e após a execução da cron, o Pod fica como **Completed**.  
+<div align="center"><img width="784" height="174" alt="image" src="https://github.com/user-attachments/assets/ed85ebcf-eb18-4413-9c18-178a47b90e73" /></div>
+
+Para ver a execução do Cronjob, execute **`kubectl logs`** em um dos Pods.  
+<div align="center"><img width="412" height="38" alt="image" src="https://github.com/user-attachments/assets/8a269d64-e4e1-4f5e-98b6-988d1c5c7062" /></div>
+
+Para entender a configuração do Cronjob:  
+
+* **apiVersion**: define a versão da API do Kubernetes usada para criar este recurso.  
+* **kind**: especifica o tipo de objeto que está sendo criado, nesse caso, **Cronjob**.  
+* **metadata.name**: nome do recurso, nesse caso, **cronjob-1**  
+* **spec**: bloco que define o comportamento esperado do Cronjob.  
+* **jobTemplate**: o modelo que define a estrutura do Job que será gerado a cada ciclo do agendamento.  
+    * **spec**: especificação do Job a ser criado.  
+    * **template**: o modelo do Pod que executará a tarefa do Job.  
+    * **spec**: as especificações internas do Pod.  
+    * **containers**: lista dos contêineres que sobem dentro do Pod.  
+    * **command**: comando enviado para o contêiner ao iniciar. A sintaxe abre a shell Linux (/bin/sh), passa a flag **-c** e executa o comando **date**, que imprime a data e a hora atuais nos logs e finaliza.  
+    * **image**: imagem de contêiner leve que fornece o ambiente para execução.  
+    * **name**: nome do container.  
+* **restartPolicy**: política de reinicialização do Pod. Em um Job, os valores válidos são **OnFailure** ou **Never**.  
+    * O valor **OnFailure** indica que, se o contêiner falhar (retornar um código de erro diferente de 0), o Kubernetes tentará reiniciar o contêiner dentro do mesmo Pod. Se o processo terminar com sucesso (código 0), ele finaliza sem reiniciar.
+<br>
+
+## Taints.
+No ecossistema do Kubernetes, **Taints** (manchas ou marcas) são propriedades aplicadas aos Nodes (nós) que permitem que o nó "repila" um conjunto de Pods.  
+
+Enquanto os Node Selectors e Affinity atraem Pods para nós específicos, os Taints funcionam de forma oposta: eles garantem que Pods indesejados não sejam agendados em máquinas que não deveriam recebê-los.  
+
+Por padrão, o Control Plane é o único que já vem com um Taint configurado. Para ver a Taint, execute **`kubectl describe node`**  
+<div align="center"><img width="577" height="22" alt="image" src="https://github.com/user-attachments/assets/db69ce39-be7b-4aa7-8595-80a371fa9d95" /></div>
+
+O Taint acima é um dos mecanismos fundamentais de segurança e estabilidade do Kubernetes. Ele é aplicado automaticamente aos **Control Plane Nodes** (antigamente chamados de Master Nodes) para garantir que as cargas de trabalho dos usuários não interfiram nos processos vitais do cluster.  
+
+Os Taints que podem ser aplicados nos nodes são:  
+
+* **NoSchedule**: faz com que o Kubernetes não agende Pods nesse node a menos que eles tenham uma Toleration correspondente.  
+* **PreferNoSchedule**: faz com que o Kubernetes tente não agendar, mas não é uma garantia.  
+* **NoExecute**: faz com que os Pods existentes sejam removidos se não tiverem uma Toleration correspondente.  
+<br>
+
+kubectl taint
+O comando **`kubectl taint`** é usado no Kubernetes para adicionar ou remover taints (manchas) em nós (_nodes_).  
+
+Essas taints controlam quais Pods podem ou não ser agendados (rodar) em um determinado nó.  
+
+Execute os passos abaixo para realizar a configuração de taints nos nodes.  
+
+* **Crie uma label para os nodes**: `kubectl label nodes NODE name=NODE-NAME`
+* **Criando um taint**: `kubectl taint node NODE name=NODE-NAME:NoSchedule`  
+
+Abaixo, o Taint criado para esse node:  
+<div align="center"><img width="398" height="22" alt="image" src="https://github.com/user-attachments/assets/740bf969-8f8f-4ad1-bce4-3789dad7ab03" /></div>
+
+No exemplo acima, eu adicionei a label **name=NODE-NAME**, mas foi apenas para ficar mais fácil a identificação, mas, para adicionar uma taint, pode ser qualquer informação contendo chave e valor, como **key1=value1**  
+
+Após esse processo realizado, esse node não irá mais receber Pods. Como por padrão o Control plane também não recebe, então, apenas o outro node irá receber os Pods neste momento.  
+
+Para retirar esse taint desse node, execute o mesmo comando da criação do taint, porém, adicione um traço (**-**) ao final do comando **`kubectl taint`**.  
+
+Ao retirar o taint **NoExecute** ou **NoSchedule** de um node, o Kubernetes não volta os Pods para esse node automaticamente. Para distribuir novamente os Pods nos nodes existentes, execute o **`kubectl rollout`**.  
+<br>
+
+## Tolerations.
+As Tolerations no Kubernetes são configurações aplicadas em Pods que permitem que eles ignorem (tolerem) Taints aplicados em Nodes. O Kubernetes usa esse mecanismo para controlar onde os Pods podem rodar.  
+
+Os taints e as tolerations trabalham em conjunto para garantir que os pods não sejam agendados em nós inadequados. Um ou mais taints são aplicados a um nó; isso indica que o nó não deve aceitar nenhum pod que não tolere os taints.  
+
+Como laboratório, coloque um node como **NoSchedule** novamente:  
+
+* `kubectl taint node NODE name=NODE-NAME:NoSchedule`  
+
+Após isso, crie o arquivo **tolerations.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="238" height="291" alt="image" src="https://github.com/user-attachments/assets/a6295514-8446-46d9-bc6d-bdcc6abb47e4" /></div>
+
+* **Aplique essa configuração**: `kubectl apply -f tolerations.yaml`  
+
+Este manifesto define a criação de um Pod no Kubernetes configurado com mecanismos de agendamento avançado, utilizando Tolerations e nodeSelector para controlar em qual nó (node) do cluster ele poderá ser alocado.
+
+* **apiVersion**: define a versão da API do Kubernetes para criar objetos.  
+* **kind**: o tipo de recurso que está sendo implantado, no caso Pod.  
+* **metadata.name**: nome do Pod.  
+* **spec.tolerations**: tolerâncias são usadas para permitir que um Pod seja agendado em nós que possuem Taints (restrições/repulsões). Sem essa tolerância, o Pod seria rejeitado por qualquer nó que tivesse esse Taint.  
+    * **key**: especifica a chave do taint que este Pod tolera.  
+    * **operator**: o operador de comparação. Significa que o valor (**value**) deve ser exatamente igual ao especificado para que a tolerância se aplique.  
+    * **value**: o valor associado à chave do Taint, nesse caso, o **name** do host.  
+    * **effect**: o efeito do Taint que está sendo tolerado. **NoSchedule** significa que o scheduler do Kubernetes não agendará novos Pods no nó a menos que eles tenham uma tolerância correspondente (como está).  
+* **containers.image**: a imagem que será utilizada no container.  
+* **containers.name**: nome do container que será criado.  
+* **nodeSelector**: define uma regra obrigatória de seleção de nó baseada em rótulos (labels).  
+    * **name**: o Kubernetes só tentará agendar este Pod em um nó que possua exatamente a label **name=worker1**.  
+
+Diante desse contexto, realizei testes para entender as funcionalidades do Toleration e do nodeSelector.  
+
+**1.** com o manifesto acima, comente as linhas de **Tolerations** e **nodeSelector**. O resultado será que o Pod será criado no Node "worker1", pois o node "worker2" está com **NoSchedule**;  
+**2.** retirando o comentário do **nodeSelector** apenas, o Pod ficará **Running**, pois o nodeSelector está selecionando o node "worker1";  
+**3.** comentando novamente o **nodeSelector** e retirando o comentário de **tolerations**, os Pods voltaram a ser implantados no node "worker2", pois o toleration tem a configuração que permite isso.  
