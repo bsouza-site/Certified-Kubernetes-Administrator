@@ -6,6 +6,7 @@ O metrics-server coleta métricas de recursos do kubelet e as expõe no servidor
 <br>
 
 **Instalação.**  
+
 * **Para instalar, execute**: `kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml`  
 
 Acesse o arquivo de Deployment com o comando **`kubectl edit deployment metrics-server -n kube-system e inclua a linha --kubelet-insecure-tls`**  
@@ -29,6 +30,7 @@ O comando **`kubectl top pods`** apresenta informações do consumo de memória 
 <div align="center"><img width="598" height="210" alt="image" src="https://github.com/user-attachments/assets/ff60eee0-2fd4-487f-bfd5-c2da122d9ab2" /></div>
 
 Para visualizar informações específicas de containers, utilize o parâmetro **--containers**  
+
 * `kubectl top pods **tigera-operator-6c7c67949d-8cxgw** -n tigera-operator **--containers**`  
 
 É possível filtrar as informações dos comandos **`kubectl top pods`** e **`kubectl top nodes`** com os parâmetros **--sort-by=cpu** e **--sort-by=memory**  
@@ -63,7 +65,6 @@ O comando **`kubectl cluster-info`** serve para verificar e exibir informações
 * Outros serviços do cluster podem aparecer dependendo da configuração.  
 
 Muito útil também é o comando **`kubectl cluster-info dump`**. Ele é usado para coletar informações detalhadas sobre o estado do cluster Kubernetes, principalmente para diagnóstico e troubleshooting.  
-<br>
 
 **kube-system**  
 É importante, em um momento de troubleshooting, verificar se todos os Pods no namespace **kube-system** estão Running, pois esse namespace é reservado para componentes internos e serviços essenciais do próprio cluster.  
