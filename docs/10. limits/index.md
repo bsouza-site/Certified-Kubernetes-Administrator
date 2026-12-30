@@ -65,3 +65,43 @@ As quotas de recursos são uma ferramenta que os administradores podem usar para
 
 Uma cota de recursos, definida por um objeto **ResourceQuota**, estabelece restrições que limitam o consumo agregado de recursos por namespace. Um ResourceQuota também pode limitar a quantidade de objetos que podem ser criados em um namespace com base no tipo de API, bem como a quantidade total de recursos de infraestrutura que podem ser consumidos pelos objetos de API presentes nesse namespace. Siga os passos abaixo para o laboratório da criação do ResourceQuota.  
 
+* **Crie um namespace de exemplo**: `kubectl create ns limited`  
+* **Crie a Quota com o comando**: `kubectl create quota qtest --hard pods=3,cpu=100m,memory=500Mi -n limited`  
+* **Veja a Quota criada nesse namespace**: `kubectl get quota -n limited`  
+* **Veja detalhes da Quota no namespace**: `kubectl describe ns limited`
+<div align="center"><img width="220" height="137" alt="image" src="https://github.com/user-attachments/assets/ce2432d0-fa5f-4efe-9ce0-826169741f7a" /></div>
+
+Para entender a configuração realizada na Quota:  
+
+* **--hard**: a flag que define os limites rígidos (hard limits) que não podem ser ultrapassados. Os valores passados a ela são:  
+    * **--pods**: o número máximo de Pods que podem existir simultaneamente neste namespace é **3**;  
+    * **--cpu**: o limite total de CPU (soma dos requests ou limits dependendo da configuração, mas geralmente o consumo total máximo) para todos os pods no namespace é de **100Mi**;  
+    * **--memory**: o limite total de memória para todos os pods no namespace é de **500Mi**.  
+<br>
+
+**Criando um Deployment.**  
+Agora, crie um Deployment nesse namespace com o comando **`kubectl create deployment nginx --image=nginx --replicas=3 -n limited`**  
+
+Esse comando será executado, mas os Pods não vão iniciar. Isso ocorre por que os recursos desse Deployment não foram definidos. Após criar um Deployment, é possível definir os recursos com o comando **`kubectl set resources`**  
+<br>
+
+**kubectl set resources**  
+O comando **`kubectl set resources`** serve para atualizar os limites e as solicitações de recursos de computação (como CPU e memória) em objetos do Kubernetes que definem modelos de pods, como Deployments ou StatefulSets.  
+
+* **Para esse caso, defina os recursos do Deployment com o comando**: `kubectl set resources deploy nginx --requests cpu=100m,memory=5Mi --limits cpu=200m,memory=20Mi -n limited`  
+
+No caso desse laboratório, apenas um Pod já está usando todos os recursos de CPU disponíveis, com isso, apenas esse Pod foi implantado.  
+<div align="center"><img width="233" height="140" alt="image" src="https://github.com/user-attachments/assets/ceaa6525-91ec-42ad-a8d5-dabbfbbb7d9c" /></div>
+
+Com o comando **`kubectl get quota -n limited`**, é possível visualizar os limites de Quota disponíveis.  
+<div align="center"><img width="563" height="36" alt="image" src="https://github.com/user-attachments/assets/12d70633-c35b-4975-9ed0-4ebc1ca216d1" /></div>
+
+Você pode editar os valores de Quota, aumentando ou diminuindo os valores de Pods, CPU e memória com o comando **`kubectl edit quota -n limited`**  
+
+Após aumentar os valores, os Pods do Deployment não escalam automaticamente, mas é possível escala-los com os comandos:  
+
+* `kubectl rollout restart deployment nginx -n limited`  
+* `kubectl scale -n limited deployment nginx --replicas=3`  
+
+
+
