@@ -129,7 +129,7 @@ Para ver os **PriorityClass** existentes, execute **`kubectl get priorityclass`*
 <div align="center"><img width="775" height="97" alt="image" src="https://github.com/user-attachments/assets/937a29b1-4acd-43bd-8c94-02c5ebc4de86" /></div>
 <br>
 
-# Jobs.
+## Jobs.
 Um Job é um controlador de objeto no Kubernetes que cria um ou mais pods para realizar uma tarefa e garante que a tarefa seja executada com êxito. Os Jobs são usados para tarefas que precisam ser executadas uma vez, como processamento em lote, tarefas de manutenção, ou qualquer trabalho que não seja contínuo.  
 
 As principais características dos Jobs são:  
@@ -222,7 +222,7 @@ Os Taints que podem ser aplicados nos nodes são:
 * **NoExecute**: faz com que os Pods existentes sejam removidos se não tiverem uma Toleration correspondente.  
 <br>
 
-kubectl taint
+**kubectl taint**  
 O comando **`kubectl taint`** é usado no Kubernetes para adicionar ou remover taints (manchas) em nós (_nodes_).  
 
 Essas taints controlam quais Pods podem ou não ser agendados (rodar) em um determinado nó.  
