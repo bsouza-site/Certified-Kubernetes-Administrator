@@ -161,7 +161,7 @@ Para entender as configurações criadas para o Job:
     * **containers.image**: nome da imagem que será utilizada.  
     * **command**: o comando que será executado assim que o contêiner inicia. Nesse caso, ele apenas imprime "Hello, World!" no terminal (stdout) e finaliza o processo.  
 * **restartPolicy**: política de reinicialização do Pod. Em um Job, os valores válidos são **OnFailure** ou **Never**.  
-    * **O valor **OnFailure** indica que, se o contêiner falhar (retornar um código de erro diferente de 0), o Kubernetes tentará reiniciar o contêiner dentro do mesmo Pod. Se o processo terminar com sucesso (código 0), ele finaliza sem reiniciar.
+    * O valor **OnFailure** indica que, se o contêiner falhar (retornar um código de erro diferente de 0), o Kubernetes tentará reiniciar o contêiner dentro do mesmo Pod. Se o processo terminar com sucesso (código 0), ele finaliza sem reiniciar.
 <br>
 
 ## CronJobs.
