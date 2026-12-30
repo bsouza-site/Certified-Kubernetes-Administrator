@@ -10,7 +10,7 @@ O metrics-server coleta métricas de recursos do kubelet e as expõe no servidor
 * **Para instalar, execute**: `kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml`  
 
 Acesse o arquivo de Deployment com o comando **`kubectl edit deployment metrics-server -n kube-system`** e inclua a linha **--kubelet-insecure-tls**  
-<div align="center"><img width="552" height="117" alt="image" src="https://github.com/user-attachments/assets/90361259-7998-46a0-8c48-f375f2084c77" /></div>
+<div align="center"><img width="625" height="132" alt="image" src="https://github.com/user-attachments/assets/6efb17ba-9c1a-4a52-8812-086eefa64925" /></div>
 
 * **Aplique novamente o rollout da implantação**: `kubectl rollout restart deployment metrics-server -n kube-system`  
 
