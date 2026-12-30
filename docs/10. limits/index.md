@@ -277,5 +277,7 @@ Este manifesto define a criação de um Pod no Kubernetes configurado com mecani
 Diante desse contexto, realizei testes para entender as funcionalidades do Toleration e do nodeSelector.  
 
 **1.** com o manifesto acima, comente as linhas de **Tolerations** e **nodeSelector**. O resultado será que o Pod será criado no Node "worker1", pois o node "worker2" está com **NoSchedule**;  
+
 **2.** retirando o comentário do **nodeSelector** apenas, o Pod ficará **Running**, pois o nodeSelector está selecionando o node "worker1";  
+
 **3.** comentando novamente o **nodeSelector** e retirando o comentário de **tolerations**, os Pods voltaram a ser implantados no node "worker2", pois o toleration tem a configuração que permite isso.  
