@@ -102,6 +102,73 @@ Após aumentar os valores, os Pods do Deployment não escalam automaticamente, m
 
 * `kubectl rollout restart deployment nginx -n limited`  
 * `kubectl scale -n limited deployment nginx --replicas=3`  
+<br>
 
+## PriorityClass.
+O PriorityClass é um recurso do Kubernetes usado para definir a prioridade de agendamento (scheduling) de um Pod em relação a outros. Ele permite que o scheduler (agendador) do cluster saiba quais aplicações são mais críticas e devem ter preferência caso falte CPU ou memória nos nós (nodes). Siga os passos abaixo para iniciar um PriorityClass.  
 
+* **Crie o PriorityClass de alta prioridade**: `kubectl create priorityclass high-priority --value=1000 --description="high priority" --preemption-policy="Never"`  
+* **Crie o PriorityClass de prioridade média**: `kubectl create priorityclass mid-priority --value=125 --description="mid priority" --global-default=true`  
 
+Para entender os parâmetros dos comandos acima:
+
+* **--value**: define a prioridade numérica dos Pods que utilizarem essa classe;  
+* **--description**: uma descrição da PriorityClass;  
+* **--preemption-policy**: impede que esses Pods expulsem (preempt) Pods de prioridade menor;  
+* **--global-default=true**: indica que essa PriorityClass será usada como prioridade padrão para Pods que não especificarem nenhuma priorityClassName.  
+
+Após isso, execute um Pod. As informações de Priority irão aparecer nos campos **Priority** e **Priority Class Name**.
+<div align="center"><img width="330" height="41" alt="image" src="https://github.com/user-attachments/assets/0dee9dfa-b7d5-415d-8f7f-1efc678ae60b" /></div>
+
+Conforme informado um pouco acima, se no arquivo de manifesto do Pod não for informado um **Priority Class Name** específico, o Pod irá usar o Priority Class Name com a flag **--global-default=true**  
+
+Para indicar um **priorityClassName**, adicione esse campo e o nome do **PriorityClass** no arquivo de manifesto do Pod, Deployment (ou outro recurso) ...  
+<div align="center"><img width="326" height="171" alt="image" src="https://github.com/user-attachments/assets/f84249ca-5b6d-401a-a45f-bc89f08e4d16" /></div>
+
+Para ver os **PriorityClass** existentes, execute **`kubectl get priorityclass`**  
+<div align="center"><img width="775" height="97" alt="image" src="https://github.com/user-attachments/assets/937a29b1-4acd-43bd-8c94-02c5ebc4de86" /></div>
+<br>
+
+# Jobs.
+Um Job é um controlador de objeto no Kubernetes que cria um ou mais pods para realizar uma tarefa e garante que a tarefa seja executada com êxito. Os Jobs são usados para tarefas que precisam ser executadas uma vez, como processamento em lote, tarefas de manutenção, ou qualquer trabalho que não seja contínuo.  
+
+As principais características dos Jobs são:  
+
+* **Execução Única**: um Job cria um ou mais pods para executar uma tarefa e, assim que a tarefa é concluída, o pod é encerrado.  
+* **Conclusão bem-sucedida**: o Kubernetes monitora a execução do Job e considera o trabalho concluído com sucesso quando todos os pods do Job são bem-sucedidos.  
+* **Repetição opcional**: você pode configurar um Job para ser executado apenas uma vez ou para ser executado periodicamente, embora a execução única seja mais comum.  
+
+A seguir, irei realizar o primeiro pod para Job. Para isso, crie o arquivo **job1.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="287" height="270" alt="image" src="https://github.com/user-attachments/assets/e2ec8112-3669-4f9a-8825-0382f722c522" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f job1.yaml`  
+* **Para ver os Jobs existentes**: `kubectl get jobs`  
+* **Para deletar o Job**: `kubectl delete jobs`  
+* **Ver as Jobs de todos os namespaces**: `kubectl get jobs -A`  
+* **Para ver detalhes do Job**: `kubectl describe jobs`
+<div align="center"><img width="471" height="41" alt="image" src="https://github.com/user-attachments/assets/8046c097-087a-4533-9660-74ce152d3361" /></div>
+
+Para ver os logs desse job, é necessário pegar o Pod que foi criado por esse Job, após isso, execute **`kubectl logs hello-job-tb4xg`**  
+
+Para entender as configurações criadas para o Job:  
+
+* **apiVersion**: define a versão da API do Kubernetes usada para criar este recurso.  
+* **kind**: especifica o tipo de objeto que está sendo criado, nesse caso, **Job**.  
+* **metadata.name**: nome do recurso, nesse caso, **hello-job**  
+* **spec**: bloco que define o comportamento esperado do Job.  
+* **template**: define o modelo do Pod que o Kubernetes irá instanciar.  
+    * **containers.name**: nome do container.  
+    * **containers.image**: nome da imagem que será utilizada.  
+    * **command**: o comando que será executado assim que o contêiner inicia. Nesse caso, ele apenas imprime "Hello, World!" no terminal (stdout) e finaliza o processo.  
+* **restartPolicy**: política de reinicialização do Pod. Em um Job, os valores válidos são **OnFailure** ou **Never**.  
+    * **O valor **OnFailure** indica que, se o contêiner falhar (retornar um código de erro diferente de 0), o Kubernetes tentará reiniciar o contêiner dentro do mesmo Pod. Se o processo terminar com sucesso (código 0), ele finaliza sem reiniciar.
+<br>
+
+## CronJobs.
+Um CronJob é um controlador de objeto no Kubernetes que cria Jobs baseados em agendamento em um cluster. Ele permite que você agende a execução de tarefas em intervalos regulares, semelhante ao agendador cron no sistema Unix.  
+
+As principais características dos CronJobs são:  
+
+* **Agendamento cron**: os cronJobs usam uma expressão cron para agendar quando as tarefas devem ser executadas.  
+* **Execução recorrente**: os CronJobs criam Jobs de maneira recorrente com base no agendamento definido.  
+* **Histórico de execução**: os Jobs criados pelos CronJobs podem ser monitorados para verificar se a execução foi bem-sucedida.  
