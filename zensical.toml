@@ -20,6 +20,7 @@ nav = [
   { "11. Limits e LimitsRange" = "10. limits/index.md" },
   { "12. Services" = "11. services/index.md" },
   { "13. Gateway API" = "12. gateway-api/index.md" },
+  { "14. Networking" = "13. networking/index.md" },
   { "16. Logging, Monitoring e Troubleshooting" = "15. logging/index.md" },
   { "17. Helm" = "16. helm/index.md" },
   { "18. Kustomize" = "17. kustomize/index.md" },
