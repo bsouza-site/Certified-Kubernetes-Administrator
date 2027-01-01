@@ -134,7 +134,7 @@ Ter o entendimento desses conceitos é fundamental para entender como as Network
 Network Policies utilizam SELECTORS para identificar grupos de Pods e definir regras de tráfego para eles. A política pode especificar:  
 
 * **Ingress (entrada):** quais Pods ou endereços IP podem se conectar a Pods selecionados;  
-* **Egress (saída):** para quais Pods ou endereços IP os Pods selecionados podem se conectar.
+* **Egress (saída):** para quais Pods ou endereços IP os Pods selecionados podem se conectar.  
 <br>
 
 ### Usando Network Policies para gerenciar o tráfego entre Pods.
