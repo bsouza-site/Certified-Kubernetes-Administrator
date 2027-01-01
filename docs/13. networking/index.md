@@ -112,6 +112,7 @@ Com essa informação, foi possível entender que o meu domínio de pesquisa é 
 
 ## Network Policies.
 No Kubernetes, uma Network Policy é um conjunto de regras que definem como os Pods podem se comunicar entre si e com outros endpoints de rede. Por padrão, os Pods em um cluster Kubernetes podem se comunicar livremente entre si, o que pode não ser ideal para todos os cenários. As Network Policies permitem que você restrinja esse acesso, garantindo que apenas o tráfego permitido possa fluir entre os Pods ou para/endereços IP externos.  
+<br>
 
 **Para que servem as Network Policies?**  
 Networks Policies são usadas para:  
@@ -119,6 +120,7 @@ Networks Policies são usadas para:
 * Isolar Pods de tráfego não autorizado;  
 * Controlar o acesso à serviços específicos;  
 * Implementar padrões de segurança e conformidade.  
+<br>
 
 **Conceitos fundamentais: Ingress e Egress.**  
 
@@ -126,20 +128,24 @@ Networks Policies são usadas para:
 * **Egress**: regras de saída controlam o tráfego de saída de um Pod.  
 
 Ter o entendimento desses conceitos é fundamental para entender como as Network Policies funcionam, pois você precisará especificar se uma regra se aplica ao tráfego de entrada ou de saída.  
+<br>
 
 **Como funcionam as Network Policies?**  
 Network Policies utilizam SELECTORS para identificar grupos de Pods e definir regras de tráfego para eles. A política pode especificar:  
 
 * **Ingress (entrada):** quais Pods ou endereços IP podem se conectar a Pods selecionados;  
 * **Egress (saída):** para quais Pods ou endereços IP os Pods selecionados podem se conectar.
+<br>
 
 ### Usando Network Policies para gerenciar o tráfego entre Pods.
 Se você deseja controlar o fluxo de tráfego no nível de endereço IP ou de porta para os protocolos TCP, UDP e SCTP, pode considerar o uso de NetworkPolicies (políticas de rede) do Kubernetes para aplicações específicas em seu cluster.  
 
 As NetworkPolicies são um recurso centrado na aplicação que permite especificar como um pod pode se comunicar com várias "entidades" de rede (usamos o termo "entidade" aqui para evitar sobrecarregar termos mais comuns, como endpoints e services, que possuem conotações específicas no Kubernetes). As NetworkPolicies aplicam-se a conexões que envolvem um pod em uma ou ambas as extremidades e não afetam outras conexões.  
+<br>
 
 **Pré-requisitos.**  
 As políticas de rede são implementadas pelo plugin de rede. Para utilizá-las, é necessário empregar uma solução de rede que ofereça suporte a NetworkPolicy. A criação de um recurso NetworkPolicy sem um controlador que o implemente não terá efeito algum.  
+<br>
 
 **Usando identificadores.**  
 Em NetworkPolicies, três identificadores podem ser usados:  
@@ -149,6 +155,7 @@ Em NetworkPolicies, três identificadores podem ser usados:
 * **IP blocks (ipBlocks):** observe que o tráfego de e para o nó onde um Pod está em execução é sempre permitido.  
 
 Ao definir uma Network Policy baseada em Pod ou namespace, utiliza-se um seletor de rótulo para especificar qual tráfego é permitido de e para os Pods que correspondem a esse seletor.  
+<br>
 
 **Criando o primeiro exemplo de NetworkPolicy.**  
 Crie o arquivo **nw.yaml** com o conteúdo abaixo. Observe que neste arquivo contém a NetworkPolicy e contém dois Pods que serão alvos das políticas.  
