@@ -39,6 +39,7 @@ Para entender cada campo:
 * **NAT**: o Calico faz NAT para tráfego dos Pods destinado a redes externas;  
 * **ALLOCATABLE**: o pool está disponível para alocação de novos IPs;  
 * **AGE**: o Pool foi criado a aproximadamente 90 dias.  
+<br>
 
 ### VXLAN.
 No Calico, o VXLAN define como o tráfego de rede dos Pods é transportado entre os Nodes.  
@@ -52,14 +53,16 @@ Todo tráfego entre Nodes é encapsulado em VXLAN, independentemente de os Nodes
 
 * **Vantagem**: funciona bem em ambientes onde você quer que a comunicação entre nodes seja feita de maneira uniforme através de VXLAN.  
 * **Desvantagem**: mesmo quando os nodes poderiam se comunicar diretamente, você adiciona o overhead do encapsulamento VXLAN.  
+<br>
 
-**2. VXLAN: CrossSubnet**
+**2. VXLAN: CrossSubnet**  
 O Calico verifica se os nodes estão na mesma subnet.  
 
 **Por que isso pode ser interessante?**  
 Porque você evita encapsulamento quando ele não é necessário, mas mantém VXLAN quando os nodes estão em redes diferentes.  
 
 É uma configuração bastante comum em ambientes onde os nodes estão distribuídos em diferentes sub-redes, VLANs ou segmentos de rede.   
+<br>
 
 **3. VXLAN: Never**
 Aqui o Calico não utiliza VXLAN. O tráfego não é encapsulado usando VXLAN.  
