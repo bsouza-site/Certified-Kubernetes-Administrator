@@ -64,46 +64,48 @@ Porque você evita encapsulamento quando ele não é necessário, mas mantém VX
 É uma configuração bastante comum em ambientes onde os nodes estão distribuídos em diferentes sub-redes, VLANs ou segmentos de rede.   
 <br>
 
-**3. VXLAN: Never**
+**3. VXLAN: Never**  
 Aqui o Calico não utiliza VXLAN. O tráfego não é encapsulado usando VXLAN.  
 
 Nesse cenário, o Calico pode utilizar outros mecanismos de encaminhamento, dependendo da configuração; por exemplo, pode utilizar BGP + roteamento nativo.  
 <br>
 
 ## CoreDNS.
-O CoreDNS é um servidor de DNS modular e extensível, muito usado em ambientes de Kubernetes... em termos simples: ele transforma nomes em endereços IP. Veja abaixo algumas informações adicionais:
+O CoreDNS é um servidor de DNS modular e extensível, muito usado em ambientes de Kubernetes... em termos simples: ele transforma nomes em endereços IP. Veja abaixo algumas informações adicionais:  
 
-•	O Kubernetes executa pods do CoreDNS no namespace kube-system como servidores DNS internos;
+* O Kubernetes executa pods do CoreDNS no namespace kube-system como servidores DNS internos;  
+* Esses Pods são expostos pelo serviço kubedns, que, por padrão, oferece acesso no endereço IP 10.96.0.10;  
+* Os pods são configurados automaticamente com o endereço IP do serviço kubedns como seu resolvedor de DNS... como resultado, todos os pods podem acessar todos os Serviços pelo nome;  
+* Se um Service estiver em execução no mesmo namespace, ele pode ser acessado a partir de um Pod utilizando seu nome de host curto;  
+* Se um Service estiver em execução em outro namespace, deve-se utilizar um FQDN no formato **servicename.namespace.svc.clustername**  
+* O nome do cluster é definido na configuração do Corefile dentro do ConfigMap do CoreDNS e definido como **cluster.local** caso não tenha sido alterado; utilize **`kubectl get cm -n kube-system coredns -o yaml`** para verificar.
+<br>
 
-•	Esses Pods são expostos pelo serviço kubedns, que, por padrão, oferece acesso no endereço IP 10.96.0.10;
+## Conectando em Pods pelo hostname.
+Na demonstração abaixo, irei realizar um teste de conexão simples a um outro Pod:  
 
-•	Os pods são configurados automaticamente com o endereço IP do serviço kubedns como seu resolvedor de DNS... como resultado, todos os pods podem acessar todos os Serviços pelo nome;
+* **Crie um Pod para webserver**: `kubectl run webserver --image=nginx`  
+* **Faça o Service desse Pod**: `kubectl expose pod webserver --port=80`  
+* **Crie um Pod para cliente**: `kubectl run testpod --image=busybox -- sleep 3600`  
+* **Faça o teste de conexão**: `kubectl exec -it testpod -- wget webserver`  
+<div align="center"><img width="723" height="98" alt="image" src="https://github.com/user-attachments/assets/3d4ae995-add0-487d-935b-7be1062a1601" /></div>
+<br>
 
-•	Se um Service estiver em execução no mesmo namespace, ele pode ser acessado a partir de um Pod utilizando seu nome de host curto;
+**Realizando a conexão em um Pod em outro namespace.**  
+Agora, para realizar a conexão em um Pod em um namespace diferente, siga os passos abaixo:  
 
-•	Se um Service estiver em execução em outro namespace, deve-se utilizar um FQDN no formato servicename.namespace.svc.clustername
+* **Crie o namespace**: `kubectl create ns remote`  
+* **Crie o Pod de servidor web**: `kubectl run internginx --image=nginx`  
+* **Crie o Service desse Pod**: `kubectl expose pod internginx --port=80`  
+* **Crie o Pod para ser o cliente**: `kubectl run remotebox --image=busybox -n remote -- sleep 3600`  
 
-•	O nome do cluster é definido na configuração do Corefile dentro do ConfigMap do CoreDNS e definido como cluster.local caso não tenha sido alterado; utilize kubectl get cm -n kube-system coredns -o yaml para verificar.
+**Obs:** perceba que o Pod **remotebox** está em um namespace diferente...  
 
-13.4.	Conectando em Pods pelo hostname.
-Na demonstração abaixo, irei realizar um teste de conexão simples a um outro Pod:
+* **Verifique as informações de DNS do Pod**: `kubectl exec -it remotebox -n remote -- cat /etc/resolv.conf`  
+<div align="center"><img width="591" height="58" alt="image" src="https://github.com/user-attachments/assets/1e985b20-5413-48ed-8ea0-fcd068dd094c" /></div>
 
-•	Crie um Pod para webserver: kubectl run webserver --image=nginx
-•	Faça o Service desse Pod: kubectl expose pod webserver --port=80
-•	Crie um Pod para cliente: kubectl run testpod --image=busybox -- sleep 3600
-•	Faça o teste de conexão: kubectl exec -it testpod -- wget webserver
+Com essa informação, foi possível entender que o meu domínio de pesquisa é o **remote.svc.cluster.local**  
 
-Obs: webserver é o Pod do servidor web.
-
-Realizando a conexão em um Pod em outro namespace.
-Agora, para realizar a conexão em um Pod em um namespace diferente, siga os passos abaixo:
-
-•	Crie o namespace: kubectl create ns remote
-•	Crie o Pod de servidor web: kubectl run internginx --image=nginx
-•	Crie o Service desse Pod: kubectl expose pod internginx --port=80
-•	Crie o Pod para ser o cliente: kubectl run remotebox --image=busybox -n remote -- sleep 3600
-
-Obs: perceba que o Pod remotebox está em um namespace diferente...
-
-•	Verifique as informações de DNS do Pod: kubectl exec -it remotebox -n remote -- cat /etc/resolv.conf
-
+* **Faça uma leitura do registro do DNS do Pod internginx (a leitura irá falhar):** `kubectl exec -it remotebox -n remote -- nslookup internginx`  
+* **Faça uma leitura do registro do DNS do Pod internginx com o registro de DNS completo**: `kubectl exec -it remotebox -n remote -- nslookup internginx.default.svc.cluster.local`  
+<div align="center"><img width="413" height="121" alt="image" src="https://github.com/user-attachments/assets/02c5bbf7-6db2-4db0-8df7-eae7de208005" /></div>
