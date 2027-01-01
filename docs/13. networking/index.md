@@ -1,0 +1,106 @@
+# Networking.
+## CNI.
+CNI é uma especificação e conjunto de bibliotecas para a configuração de interfaces de rede em containers. A CNI permite que diferentes soluções de rede sejam integradas ao Kubernetes, facilitando a comunicação entre os Pods (grupos de containers) e serviços. Com isso, temos diferentes plugins de redes, que seguem a especificação CNI, e que podem ser utilizados no Kubernetes. O Weave Net é um desses plugins de rede. Outro plugin de rede é o Calico.  
+
+Alguns pontos importantes referentes a CNI são:  
+
+* A Container Network Interface (CNI) é a interface comum utilizada para a configuração de rede ao iniciar o processo kubelet em um nó worker;  
+* É uma interface comum de rede de containers, não estando limitada apenas ao Kubernetes;  
+* A CNI não trata da rede em si; isso é feito pelo plugin de rede;  
+* A configuração pode estar em /etc/cni/net.d/  
+<br>
+
+## Calico.
+O **Calico** é uma plataforma única para redes, segurança de rede e observabilidade para qualquer distribuição Kubernetes na nuvem, em infraestruturas locais ou na borda.  
+
+Seja você um iniciante no Kubernetes ou esteja operando em grande escala, as edições de código aberto, corporativa e em nuvem do Calico fornecem a rede, a segurança e a observabilidade de que você precisa. As principais vantagens do Calico são:  
+
+* Uma plataforma única para atender a todas as necessidades de rede, segurança de rede e observabilidade para ambientes Kubernetes;  
+* Controles consistentes de rede e segurança de rede para qualquer distribuição Kubernetes, garantindo a portabilidade da carga de trabalho;  
+* Capacidade de dimensionar redes e segurança de rede para aplicações multi-cluster, máquinas virtuais e servidores físicos sem software adicional.  
+
+Abaixo, irei descrever componentes e informações do Calico.  
+
+**IPPool.**
+No Calico, o **IPPool** (IP Pool) é o recurso que define de onde serão retirados os endereços IP usados pelos Pods.  
+
+* **Para ver os IPPools existentes, execute**: `kubectl get ippool -A`  
+* **Para ver mais detalhes do IPPool**: `kubectl describe ippool`  
+
+Abaixo, a saída do comando **`kubectl get ippool`**  
+<div align="center"><img width="846" height="44" alt="image" src="https://github.com/user-attachments/assets/12c700b4-e336-44f6-83b0-37dadffbd586" /></div>
+
+Para entender cada campo:  
+
+* **NAME**: nome deste IPPool;  
+* **CIDR**: faixa de IPs que o Calico utiliza para os Pods;  
+* **VXLAN**: Como o Calico encapsula o tráfego entre nós;  
+* **IPIP**: IP-in-IP está desabilitado;  
+* **NAT**: o Calico faz NAT para tráfego dos Pods destinado a redes externas;  
+* **ALLOCATABLE**: o pool está disponível para alocação de novos IPs;  
+* **AGE**: o Pool foi criado a aproximadamente 90 dias.  
+
+### VXLAN.
+No Calico, o VXLAN define como o tráfego de rede dos Pods é transportado entre os Nodes.  
+
+VXLAN significa **Virtual Extensible LAN**. Ele encapsula um pacote de rede dentro de outro pacote UDP para permitir que redes de Pods atravessem a rede física dos Nodes.  
+
+No exemplo acima, a configuração de VXLAN esta CrossSubnet (por padrão)... para entender as principais opções:  
+
+**1. VXLAN: Always**  
+Todo tráfego entre Nodes é encapsulado em VXLAN, independentemente de os Nodes estarem na mesma sub-rede ou em sub-redes diferentes.  
+
+* **Vantagem**: funciona bem em ambientes onde você quer que a comunicação entre nodes seja feita de maneira uniforme através de VXLAN.  
+* **Desvantagem**: mesmo quando os nodes poderiam se comunicar diretamente, você adiciona o overhead do encapsulamento VXLAN.  
+
+**2. VXLAN: CrossSubnet**
+O Calico verifica se os nodes estão na mesma subnet.  
+
+**Por que isso pode ser interessante?**  
+Porque você evita encapsulamento quando ele não é necessário, mas mantém VXLAN quando os nodes estão em redes diferentes.  
+
+É uma configuração bastante comum em ambientes onde os nodes estão distribuídos em diferentes sub-redes, VLANs ou segmentos de rede.   
+
+**3. VXLAN: Never**
+Aqui o Calico não utiliza VXLAN. O tráfego não é encapsulado usando VXLAN.  
+
+Nesse cenário, o Calico pode utilizar outros mecanismos de encaminhamento, dependendo da configuração; por exemplo, pode utilizar BGP + roteamento nativo.  
+<br>
+
+## CoreDNS.
+O CoreDNS é um servidor de DNS modular e extensível, muito usado em ambientes de Kubernetes... em termos simples: ele transforma nomes em endereços IP. Veja abaixo algumas informações adicionais:
+
+•	O Kubernetes executa pods do CoreDNS no namespace kube-system como servidores DNS internos;
+
+•	Esses Pods são expostos pelo serviço kubedns, que, por padrão, oferece acesso no endereço IP 10.96.0.10;
+
+•	Os pods são configurados automaticamente com o endereço IP do serviço kubedns como seu resolvedor de DNS... como resultado, todos os pods podem acessar todos os Serviços pelo nome;
+
+•	Se um Service estiver em execução no mesmo namespace, ele pode ser acessado a partir de um Pod utilizando seu nome de host curto;
+
+•	Se um Service estiver em execução em outro namespace, deve-se utilizar um FQDN no formato servicename.namespace.svc.clustername
+
+•	O nome do cluster é definido na configuração do Corefile dentro do ConfigMap do CoreDNS e definido como cluster.local caso não tenha sido alterado; utilize kubectl get cm -n kube-system coredns -o yaml para verificar.
+
+13.4.	Conectando em Pods pelo hostname.
+Na demonstração abaixo, irei realizar um teste de conexão simples a um outro Pod:
+
+•	Crie um Pod para webserver: kubectl run webserver --image=nginx
+•	Faça o Service desse Pod: kubectl expose pod webserver --port=80
+•	Crie um Pod para cliente: kubectl run testpod --image=busybox -- sleep 3600
+•	Faça o teste de conexão: kubectl exec -it testpod -- wget webserver
+
+Obs: webserver é o Pod do servidor web.
+
+Realizando a conexão em um Pod em outro namespace.
+Agora, para realizar a conexão em um Pod em um namespace diferente, siga os passos abaixo:
+
+•	Crie o namespace: kubectl create ns remote
+•	Crie o Pod de servidor web: kubectl run internginx --image=nginx
+•	Crie o Service desse Pod: kubectl expose pod internginx --port=80
+•	Crie o Pod para ser o cliente: kubectl run remotebox --image=busybox -n remote -- sleep 3600
+
+Obs: perceba que o Pod remotebox está em um namespace diferente...
+
+•	Verifique as informações de DNS do Pod: kubectl exec -it remotebox -n remote -- cat /etc/resolv.conf
+
