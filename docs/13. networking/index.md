@@ -193,3 +193,37 @@ Perceba que a política tem a label **app: nginx**, o container **nginx** també
 * **Adicione a label access no Pod**: `kubectl label pod busybox access=true`  
 * **Realize o teste novamente**: `kubectl exec -it busybox -- wget --spider --timeout=1 nginx`  
 <div align="center"><img width="364" height="39" alt="image" src="https://github.com/user-attachments/assets/d794925f-115e-48dd-9e6a-295eab294e00" /></div>
+
+### Configurando Network Policies para gerenciar o tráfego entre namespaces.
+Quando falamos em Network Policies para gerenciar tráfego entre namespaces, estamos falando de usar NetworkPolicy para controlar quais Pods de um Namespace podem se comunicar com Pods de outro Namespace.  
+
+Utilizando o campo **namespaceSelector** é possível selecionar namespaces específicos e aplicar regras de política de rede a todos os pods dentro desses namespaces. Siga os passos abaixo para iniciar um laboratório:  
+
+* **Crie o namespace**: `kubectl create ns nwp-namespace`  
+
+Crie os Pods para esse laboratório com os comandos abaixo:  
+
+* `kubectl run nwp-nginx --namespace=default --labels=app=nwp-nginx --image=nginx:1.17`  
+* `kubectl run nwp-busybox --namespace=nwp-namespace --labels=app=sleepy --image=busybox -- sleep 3600`  
+
+* **Crie o Service do Pod nwp-nginx**: `kubectl expose pod nwp-nginx --port=80`  
+* **Realize o primeiro teste de comunicação (irá falhar):** `kubectl exec -it nwp-busybox -n nwp-namespace -- wget --spider --timeout=1 nwp-nginx`  
+<div align="center"><img width="329" height="38" alt="image" src="https://github.com/user-attachments/assets/828bb298-fc8f-4f15-9ac5-7c63f89df67c" /></div>
+
+* **Para ter sucesso, realize o teste de comunicação com o nome FQDN completo do Pod**: `kubectl exec -it nwp-busybox -n nwp-namespace -- wget --spider --timeout=1 nwp-nginx.default.svc.cluster.local`  
+<div align="center"><img width="623" height="40" alt="image" src="https://github.com/user-attachments/assets/eb01fdac-9319-45a8-b5ba-79b311002471" /></div>
+<br>
+
+**Criando a política de rede.**  
+Para iniciar a política de rede, crie o arquivo **nwp-lab.yaml** com o conteúdo abaixo:  
+<div align="center"><img width="320" height="212" alt="image" src="https://github.com/user-attachments/assets/1e79227e-1341-4c75-9907-a53a2129b731" /></div>
+
+* **Aplique a configuração**: `kubectl apply -f nwp-lab.yaml`  
+* **Realize o teste novamente (irá falhar):** `kubectl exec -it nwp-busybox -n nwp-namespace -- wget --spider --timeout=1 nwp-nginx.default.svc.cluster.local`  
+* **Crie um Deployment para testar a comunicação**: `kubectl create deploy busybox --image=busybox -- sleep 3600`  
+* **Execute um teste de um Pod do mesmo namespace (irá funcionar)**: `kubectl exec -it busybox-7675784c4f-gmmzz -- wget --spider --timeout=1 nwp-nginx`  
+
+Os últimos dois comandos irão funcionar porque os Pods estão no mesmo namespace.  
+
+
+
