@@ -169,13 +169,14 @@ Este trecho acima é o NetworkPolicy, veja os detalhes abaixo:
 * **spec.podSelector.matchLabels**: a NetworkPolicy será aplicada aos Pods identificados com a label **app: nginx**;    
 * **spec.ingress.from.podSelector.matchLabels.access**: esse campo indica qual label um Pod de origem precisa possuir para ter permissão de acessar os Pods protegidos pela NetworkPolicy. Para entender cada campo:  
 
-   * **ingress**: controla quem pode entrar nos Pods selecionados pela política;  
-   * **from**: define de onde o tráfego pode vir;  
-   * **podSelector**: seleciona os Pods que podem gerar esse tráfego;  
-   * **matchLabels**: define quais labels esses Pods precisam possuir;  
-   * **access: "true"**: o Pod precisa ter a label **access=true**  
+    * **ingress**: controla quem pode entrar nos Pods selecionados pela política;  
+    * **from**: define de onde o tráfego pode vir;  
+    * **podSelector**: seleciona os Pods que podem gerar esse tráfego;  
+    * **matchLabels**: define quais labels esses Pods precisam possuir;  
+    * **access: "true"**: o Pod precisa ter a label **access=true**  
 
 ⚠️perceba que na Network Policy tem duas **podSelector** diferentes:  
+
 * **app=nginx**: indica quais Pods serão protegidos por esta NetworkPolicy;  
 * **access=true**: indica quais Pods podem acessar os Pods protegidos.
 
