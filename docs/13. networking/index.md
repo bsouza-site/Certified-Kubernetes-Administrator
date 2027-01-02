@@ -159,4 +159,36 @@ Ao definir uma Network Policy baseada em Pod ou namespace, utiliza-se um seletor
 
 **Criando o primeiro exemplo de NetworkPolicy.**  
 Crie o arquivo **nw.yaml** com o conteúdo abaixo. Observe que neste arquivo contém a NetworkPolicy e contém dois Pods que serão alvos das políticas.  
+<div align="center"><img width="304" height="252" alt="image" src="https://github.com/user-attachments/assets/a6b1ef35-4f75-41b1-81bd-cec4bb4cf9ae" /></div>
 
+Este trecho acima é o NetworkPolicy, veja os detalhes abaixo:  
+
+* **apiVersion**: usa a API de NetworkPolicy da versão v1;  
+* **kind**: informa que o objeto é uma Network Policy;  
+* **metadata.name**: nome da política;  
+* **spec.podSelector.matchLabels**: a NetworkPolicy será aplicada aos Pods identificados com a label **app: nginx**;    
+* **spec.ingress.from.podSelector.matchLabels.access**: esse campo indica qual label um Pod de origem precisa possuir para ter permissão de acessar os Pods protegidos pela NetworkPolicy. Para entender cada campo:  
+
+   * **ingress**: controla quem pode entrar nos Pods selecionados pela política;  
+   * **from**: define de onde o tráfego pode vir;  
+   * **podSelector**: seleciona os Pods que podem gerar esse tráfego;  
+   * **matchLabels**: define quais labels esses Pods precisam possuir;  
+   * **access: "true"**: o Pod precisa ter a label **access=true**  
+
+⚠️perceba que na Network Policy tem duas **podSelector** diferentes:  
+* **app=nginx**: indica quais Pods serão protegidos por esta NetworkPolicy;  
+* **access=true**: indica quais Pods podem acessar os Pods protegidos.
+
+O trecho abaixo são os Pods:
+<div align="center"><img width="208" height="491" alt="image" src="https://github.com/user-attachments/assets/eddf6e48-05bf-4c48-8904-15cc87818934" /></div>
+
+Perceba que a política tem a label **app: nginx**, o container **nginx** também tem, mas o Pod **busybox** não tem... pois a política só irá contemplar os Pods que tem **app: nginx**  
+
+* **Aplique a configuração do Network Policy e os Pods**: `kubectl apply -f nw.yaml`  
+* **Crie o Service para o Pod NGINX**: `kubectl expose pod nginx --port=80`  
+* **Realize o teste de comunicação (irá falhar):** `kubectl exec -it busybox -- wget --spider --timeout=1 nginx`  
+<div align="center"><img width="351" height="58" alt="image" src="https://github.com/user-attachments/assets/ee2e3541-8226-4348-90f2-d8e4308fb2ca" /></div>
+
+* **Adicione a label access no Pod**: `kubectl label pod busybox access=true`  
+* **Realize o teste novamente**: `kubectl exec -it busybox -- wget --spider --timeout=1 nginx`  
+<div align="center"><img width="364" height="39" alt="image" src="https://github.com/user-attachments/assets/d794925f-115e-48dd-9e6a-295eab294e00" /></div>
